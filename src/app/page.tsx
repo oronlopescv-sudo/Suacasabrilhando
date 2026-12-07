@@ -1,6 +1,7 @@
 import SiteHeader from "@/components/SiteHeader";
 import HeroCarousel from "@/components/HeroCarousel";
 import CategoriasCards from "@/components/CategoriasCards";
+import { Beneficios, ComoFunciona, Contactos, Faq, RodapePublico, Testemunhos } from "@/components/SecoesSite";
 
 export default function Home() {
   return (
@@ -8,8 +9,16 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-1">
         <HeroCarousel />
-        <CategoriasCards />
+        <div className="bg-white pb-6">
+          <CategoriasCards />
+        </div>
+        <ComoFunciona />
+        <Beneficios />
+        <Testemunhos />
+        <Faq />
+        <Contactos />
       </main>
+      <RodapePublico />
     </>
   );
 }

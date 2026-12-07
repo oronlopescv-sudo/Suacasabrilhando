@@ -1,117 +1,66 @@
-import PanelShell, { type MenuItem } from "@/components/PanelShell";
+"use client";
 
-const menu: MenuItem[] = [
-  { href: "/admin", label: "Dashboard", icone: "⌂", ativo: true },
-  { href: "/admin/clientes", label: "Clientes", icone: "◉" },
-  { href: "/admin/profissionais", label: "Profissionais", icone: "◉" },
-  { href: "/admin/servicos", label: "Serviços", icone: "▤" },
-  { href: "/admin/reservas", label: "Reservas", icone: "▦" },
-  { href: "/admin/pagamentos", label: "Pagamentos", icone: "▭" },
-  { href: "/admin/promocoes", label: "Promoções", icone: "%" },
-  { href: "/admin/relatorios", label: "Relatórios", icone: "▥" },
-  { href: "/admin/definicoes", label: "Definições", icone: "⚙" },
+import PanelShell from "@/components/PanelShell";
+import { menuAdmin } from "@/components/menus";
+import { Badge, Btn, Cartao, Tabela, Td } from "@/components/ui";
+import { formatarData, formatarEuros, useStore } from "@/lib/store";
+
+const gerir = [
+  { href: "/admin/reservas", titulo: "Reservas", texto: "Atribuir empregadas e acompanhar estados" },
+  { href: "/admin/profissionais", titulo: "Empregadas", texto: "Aprovar, suspender ou recusar contas" },
+  { href: "/admin/servicos", titulo: "Serviços", texto: "Preços, duração e opções" },
+  { href: "/admin/pagamentos", titulo: "Pagamentos", texto: "Pagamentos e reembolsos" },
 ];
 
-const reservas = [
-  { cliente: "Orson Lopes", servico: "Limpeza Casa", data: "07/12/2026", estado: "Confirmado", cor: "bg-[#dcfce7] text-[#15803d]" },
-  { cliente: "Ana Silva", servico: "Limpeza Escritório", data: "07/12/2026", estado: "Pendente", cor: "bg-[#fef3c7] text-[#b45309]" },
-  { cliente: "Carlos Mendes", servico: "Limpeza Profunda", data: "08/12/2026", estado: "Confirmado", cor: "bg-[#dcfce7] text-[#15803d]" },
-  { cliente: "Maria Pereira", servico: "Alojamento Local", data: "08/12/2026", estado: "Agendado", cor: "bg-[#dbeafe] text-[#1d4ed8]" },
-];
+export default function AdminDashboard() {
+  const { estado } = useStore();
+  const pagos = estado.pagamentos.filter((p) => p.estado === "pago");
+  const receita = pagos.reduce((s, p) => s + p.bruto, 0);
+  const comissoes = pagos.reduce((s, p) => s + p.comissao, 0);
+  const recentes = [...estado.reservas].sort((a, b) => b.criadaEm.localeCompare(a.criadaEm)).slice(0, 6);
+  const nome = (slug: string) => estado.servicos.find((s) => s.slug === slug)?.nome ?? slug;
+  const nomeCliente = (email: string) => estado.utilizadores.find((u) => u.email === email)?.nome ?? email;
 
-const meses = [
-  [6, 105], [60, 95], [110, 75], [160, 72], [210, 58], [290, 30],
-] as const;
-
-export default function PainelAdmin() {
   return (
-    <PanelShell tema="admin" titulo="Painel de Administração" nomeUtilizador="Administração" papel="Proprietária" menu={menu}>
-      <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiAdmin cor="bg-azul" icone="◉" titulo="Clientes" valor="2.540" var="+12%" />
-        <KpiAdmin cor="bg-verde" icone="◉" titulo="Profissionais" valor="320" var="+8%" />
-        <KpiAdmin cor="bg-roxo" icone="▦" titulo="Pedidos" valor="1.260" var="+15%" />
-        <KpiAdmin cor="bg-[#f97316]" icone="€" titulo="Receita Total" valor="48.750 €" var="+18%" />
+    <PanelShell tema="admin" titulo="Dashboard" iconeTitulo="grafico" menu={menuAdmin.map((m) => ({ ...m, ativo: m.href === "/admin" }))}>
+      <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi titulo="Reservas" valor={String(estado.reservas.length)} />
+        <Kpi titulo="Receita" valor={formatarEuros(receita)} />
+        <Kpi titulo="Comissões" valor={formatarEuros(comissoes)} />
+        <Kpi titulo="Empregadas aprovadas" valor={String(estado.profissionais.filter((p) => p.estado === "aprovada").length)} />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="overflow-x-auto rounded-xl bg-white p-4 shadow-sm">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-marinho">Reservas Recentes</h3>
-            <a href="/admin/reservas" className="text-xs font-semibold text-azul">Ver todas →</a>
-          </div>
-          <table className="w-full text-left text-xs">
-            <thead className="text-[#5b6b7d]">
-              <tr className="border-b border-[#e3ecf7]">
-                <th className="py-1.5 font-semibold">Cliente</th>
-                <th className="font-semibold">Serviço</th>
-                <th className="font-semibold">Data</th>
-                <th className="font-semibold">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reservas.map((r) => (
-                <tr key={r.cliente} className="border-b border-[#f0f5fb]">
-                  <td className="py-2">{r.cliente}</td>
-                  <td>{r.servico}</td>
-                  <td>{r.data}</td>
-                  <td><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${r.cor}`}>{r.estado}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Cartao titulo="Reservas recentes" acao={<Btn tipo="texto" href="/admin/reservas">Ver todas →</Btn>}>
+        <Tabela cabecalhos={["Cliente", "Serviço", "Data", "Estado"]}>
+          {recentes.map((r) => (
+            <tr key={r.id}>
+              <Td>{nomeCliente(r.clienteEmail)}</Td>
+              <Td>{nome(r.servico)}</Td>
+              <Td>{formatarData(r.data)} • {r.hora}</Td>
+              <Td><Badge estado={r.estado} /></Td>
+            </tr>
+          ))}
+        </Tabela>
+      </Cartao>
 
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-marinho">Evolução dos Pedidos</h3>
-            <span className="rounded border border-[#e3ecf7] px-2 py-0.5 text-[11px] text-[#5b6b7d]">Últimos 6 meses ▾</span>
-          </div>
-          <svg viewBox="0 0 300 150" className="h-36 w-full" role="img" aria-label="Gráfico de linha: evolução dos pedidos nos últimos 6 meses">
-            {[10, 60, 110].map((y) => (
-              <line key={y} x1="0" y1={y} x2="300" y2={y} stroke="#e3ecf7" />
-            ))}
-            <polyline fill="none" stroke="#168DE2" strokeWidth="2.5" points={meses.map(([x, y]) => `${x},${y}`).join(" ")} />
-            {meses.map(([x, y]) => (
-              <circle key={x} cx={x} cy={y} r="3.5" fill="#168DE2" />
-            ))}
-          </svg>
-          <div className="mt-1 flex justify-between text-[10px] text-[#5b6b7d]">
-            <span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span><span>Dez</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Acao cor="bg-verde" icone="◉" titulo="Gerir Clientes" sub="Adicionar / Editar" />
-        <Acao cor="bg-roxo" icone="◉" titulo="Gerir Profissionais" sub="Aprovar Inscrições" />
-        <Acao cor="bg-[#f97316]" icone="▭" titulo="Gerir Pagamentos" sub="Ver Transações" />
-        <Acao cor="bg-azul" icone="⌂" titulo="Criar Promoção" sub="Descontos Especiais" />
+      <section className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {gerir.map((g) => (
+          <Cartao key={g.href} className="flex flex-col gap-2">
+            <h3 className="font-bold text-marinho">{g.titulo}</h3>
+            <p className="text-sm text-[#5b6b7d]">{g.texto}</p>
+            <Btn tipo="secundario" href={g.href} className="mt-auto self-start">Gerir</Btn>
+          </Cartao>
+        ))}
       </section>
     </PanelShell>
   );
 }
 
-function KpiAdmin({ cor, icone, titulo, valor, var: variacao }: { cor: string; icone: string; titulo: string; valor: string; var: string }) {
+function Kpi({ titulo, valor }: { titulo: string; valor: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
-      <div className={`${cor} flex h-10 w-10 items-center justify-center rounded-lg text-white`} aria-hidden="true">{icone}</div>
-      <div>
-        <p className="text-[11px] text-[#5b6b7d]">{titulo}</p>
-        <p className="text-lg font-bold">{valor}</p>
-        <p className="text-[11px] font-semibold text-verde">↑ {variacao}</p>
-      </div>
+    <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <p className="text-xs text-[#5b6b7d]">{titulo}</p>
+      <p className="mt-1 text-xl font-extrabold text-marinho">{valor}</p>
     </div>
-  );
-}
-
-function Acao({ cor, icone, titulo, sub }: { cor: string; icone: string; titulo: string; sub: string }) {
-  return (
-    <a href="#" className={`${cor} flex items-center gap-3 rounded-xl p-4 text-white shadow-md`}>
-      <span className="text-xl" aria-hidden="true">{icone}</span>
-      <div>
-        <b className="block text-sm">{titulo}</b>
-        <small className="text-[11px] opacity-90">{sub}</small>
-      </div>
-    </a>
   );
 }

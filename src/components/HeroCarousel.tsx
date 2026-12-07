@@ -26,36 +26,41 @@ export default function HeroCarousel() {
     <section
       aria-roledescription="carrossel"
       aria-label="Destaques"
-      className="relative grid min-h-[330px] grid-cols-1 bg-gradient-to-r from-[#f4fbff] to-[#e6f3fd] md:grid-cols-[1.1fr_1fr]"
+      className="relative min-h-[365px] overflow-hidden bg-gradient-to-r from-[#eef7fe] to-[#cfe6fb]"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
       onBlur={() => setPausado(false)}
     >
-      <div className="py-11 pl-14 pr-8 md:pl-14 md:pr-10">
-        <h1 className="text-4xl font-extrabold leading-tight text-marinho">
+      {/* Fotografia de fundo (recorte do mockup; substituir por fotografia real) */}
+      <div
+        role="img"
+        aria-label={`Imagem de destaque ${atual + 1}`}
+        className="absolute inset-y-0 right-0 w-[50%] bg-cover bg-[position:left_center] transition-opacity duration-700"
+        style={{ backgroundImage: "url(/imagens/hero-foto-direita-mockup.jpg)" }}
+      />
+      {/* Véu branco à esquerda para leitura do texto */}
+      <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/10 to-transparent" />
+
+      <div className="relative z-10 max-w-[58%] py-12 pl-14 pr-6">
+        <h1 className="text-[52px] font-extrabold leading-[1.08] text-marinho">
           {slide.titulo}
           <span className="block text-azul">{slide.destaque}</span>
         </h1>
-        <p className="mt-4 whitespace-pre-line text-base">{slide.texto}</p>
-        <Link href="/servicos" className="mt-5 inline-block rounded-lg bg-amarelo px-5 py-2.5 text-sm font-bold text-marinho hover:brightness-95">
+        <p className="mt-4 whitespace-pre-line text-[21px] leading-[1.45] text-[#1d2b3a]">{slide.texto}</p>
+        <Link
+          href="/servicos"
+          className="mt-6 inline-block rounded-lg bg-amarelo px-8 py-3 text-[18px] font-bold text-marinho shadow-sm hover:brightness-95"
+        >
           Pedir Serviço Agora →
         </Link>
-      </div>
-
-      <div
-        role="img"
-        aria-label={`Imagem de destaque ${atual + 1}: [substituir por fotografia real]`}
-        className="flex min-h-[330px] items-center justify-center bg-gradient-to-br from-[#cfe6fb] to-[#9fd0f5] text-sm text-marinho"
-      >
-        [Foto {atual + 1}: substituir por fotografia real]
       </div>
 
       <button
         type="button"
         onClick={anterior}
         aria-label="Slide anterior"
-        className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-azul shadow hover:bg-fundo"
+        className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-azul shadow hover:bg-fundo"
       >
         ‹
       </button>
@@ -63,12 +68,12 @@ export default function HeroCarousel() {
         type="button"
         onClick={seguinte}
         aria-label="Slide seguinte"
-        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-azul shadow hover:bg-fundo"
+        className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-azul shadow hover:bg-fundo"
       >
         ›
       </button>
 
-      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+      <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
         {slides.map((s, i) => (
           <button
             key={s.titulo}
@@ -76,7 +81,7 @@ export default function HeroCarousel() {
             onClick={() => setAtual(i)}
             aria-label={`Ir para o slide ${i + 1}`}
             aria-current={i === atual}
-            className={`h-2 rounded-full bg-white/70 transition-all ${i === atual ? "w-5 bg-white" : "w-2"}`}
+            className={`h-2 rounded-full transition-all ${i === atual ? "w-5 bg-white" : "w-2 bg-white/70"}`}
           />
         ))}
       </div>

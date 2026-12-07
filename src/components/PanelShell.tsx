@@ -1,63 +1,168 @@
-import Link from "next/link";
-import { DEMO_LABEL } from "@/lib/demo";
+"use client";
 
-export type MenuItem = { href: string; label: string; icone: string; ativo?: boolean };
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import Icone, { type IconeNome } from "@/components/Icones";
+import Logotipo from "@/components/Logotipo";
+import { useStore, type Role } from "@/lib/store";
+import { ExigeSessao } from "@/components/ui";
+
+export type MenuItem = { href: string; label: string; icone: IconeNome; ativo?: boolean };
 type Tema = "cliente" | "profissional" | "admin";
 
-const temas: Record<Tema, { side: string; ativo: string; main: string }> = {
-  cliente: { side: "bg-marinho", ativo: "bg-azul text-white", main: "bg-fundo" },
-  profissional: { side: "bg-gradient-to-b from-[#4f46e5] to-[#6d4ddf]", ativo: "bg-white text-[#4f46e5]", main: "bg-[#f5f4fd]" },
-  admin: { side: "bg-marinho", ativo: "bg-azul text-white", main: "bg-fundo" },
+const temas: Record<Tema, { side: string; ativo: string; inativo: string; main: string; papel: Role; nomePapel: string; voltar: string }> = {
+  cliente: {
+    side: "bg-marinho",
+    ativo: "bg-azul text-white shadow-sm",
+    inativo: "text-[#dce8f5] hover:bg-white/10",
+    main: "bg-[#f2f8ff]",
+    papel: "cliente",
+    nomePapel: "Cliente",
+    voltar: "/conta",
+  },
+  profissional: {
+    side: "bg-gradient-to-b from-[#5a4ad8] to-[#7b5fe6]",
+    ativo: "bg-white text-[#5a4ad8] shadow-sm",
+    inativo: "text-white/95 hover:bg-white/10",
+    main: "bg-[#f4f5fc]",
+    papel: "profissional",
+    nomePapel: "a profissional",
+    voltar: "/profissional",
+  },
+  admin: {
+    side: "bg-marinho",
+    ativo: "bg-azul text-white shadow-sm",
+    inativo: "text-[#dce8f5] hover:bg-white/10",
+    main: "bg-[#f2f8ff]",
+    papel: "admin",
+    nomePapel: "a administração",
+    voltar: "/admin",
+  },
 };
 
 export default function PanelShell({
   tema,
-  nomeUtilizador,
-  papel,
+  avatar,
+  linhaExtra,
   menu,
   titulo,
+  iconeTitulo,
   children,
 }: {
   tema: Tema;
-  nomeUtilizador?: string;
-  papel: string;
+  avatar?: string;
+  linhaExtra?: ReactNode;
   menu: MenuItem[];
   titulo: string;
-  children: React.ReactNode;
+  iconeTitulo: IconeNome;
+  children: ReactNode;
 }) {
   const t = temas[tema];
+  const { pronto, sessao, logout, estado } = useStore();
+  const router = useRouter();
+  const [aberto, setAberto] = useState<"sino" | "menu" | null>(null);
+
+  if (!pronto) return <div className="min-h-screen bg-[#f2f8ff]" aria-busy="true" />;
+
+  const papelCorreto = sessao?.role === t.papel;
+  const sair = () => {
+    logout();
+    router.push("/");
+  };
+
   return (
-    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[200px_1fr]">
-      <aside className={`${t.side} flex flex-col px-2.5 py-4 text-white`}>
-        <div className="mb-4 text-center">
-          <div className="mx-auto mb-1.5 h-14 w-14 rounded-full border-2 border-white bg-[#c9d9ea]" aria-hidden="true" />
-          {nomeUtilizador && <p className="text-sm font-bold">{nomeUtilizador}</p>}
-          <p className="text-[11px] opacity-85">{papel}</p>
-          <span className="mt-1 inline-block rounded bg-amarelo px-1.5 py-0.5 text-[9px] font-bold text-marinho">{DEMO_LABEL}</span>
+    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[220px_1fr]">
+      <aside className={`${t.side} flex flex-col px-3 py-5 text-white`}>
+        <div className="mb-5 flex flex-col items-center text-center">
+          <Logotipo vertical ligacao={false} className="mb-3 scale-[0.85]" />
+          {papelCorreto && (
+            <>
+              {avatar && (
+                <Image src={avatar} alt={`Foto de ${sessao?.nome}`} width={76} height={76} className="mb-2 h-[76px] w-[76px] rounded-full border-[3px] border-white object-cover" />
+              )}
+              <p className="text-base font-bold">{sessao?.nome}</p>
+              <p className="text-sm opacity-90">{t.nomePapel}</p>
+              {linhaExtra}
+            </>
+          )}
         </div>
         <nav aria-label="Menu do painel" className="flex flex-col gap-1">
           {menu.map((m) => (
             <Link
-              key={m.href}
+              key={m.href + m.label}
               href={m.href}
-              className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] ${m.ativo ? t.ativo + " font-semibold" : "text-[#dce8f5] hover:bg-white/10"}`}
+              aria-current={m.ativo ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] ${m.ativo ? t.ativo + " font-semibold" : t.inativo}`}
             >
-              <span className="w-4 text-center" aria-hidden="true">{m.icone}</span>
+              <Icone nome={m.icone} size={18} />
               {m.label}
             </Link>
           ))}
-          <Link href="/entrar" className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-[#dce8f5] hover:bg-white/10">
-            <span className="w-4 text-center" aria-hidden="true">⇥</span>
+          <button type="button" onClick={sair} className={`mt-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[14px] ${t.inativo}`}>
+            <Icone nome="sair" size={18} />
             Sair
-          </Link>
+          </button>
         </nav>
       </aside>
-      <div className={`${t.main} px-5 py-4`}>
-        <header className="mb-4 flex items-center justify-between">
-          <h1 className="text-lg font-bold text-marinho">{titulo}</h1>
-          <span className="text-sm text-[#5b6b7d]" aria-hidden="true">🔔 ▾</span>
+
+      <div className={`${t.main} px-5 py-5 lg:px-7`}>
+        <header className="mb-5 flex items-center justify-between gap-4">
+          <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-marinho">
+            <Icone nome={iconeTitulo} size={26} className={tema === "profissional" ? "text-[#5a4ad8]" : "text-azul"} />
+            {titulo}
+          </h1>
+          <div className="relative flex items-center gap-3 text-marinho">
+            <button
+              type="button"
+              aria-label="Notificações"
+              aria-expanded={aberto === "sino"}
+              onClick={() => setAberto(aberto === "sino" ? null : "sino")}
+              className="relative rounded-lg p-1.5 hover:bg-white"
+            >
+              <Icone nome="sino" size={22} />
+              {estado.notificacoes.length > 0 && <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-[#e11d48]" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              aria-label="Menu da conta"
+              aria-expanded={aberto === "menu"}
+              onClick={() => setAberto(aberto === "menu" ? null : "menu")}
+              className="rounded-lg p-1.5 hover:bg-white"
+            >
+              <Icone nome="chevronBaixo" size={18} />
+            </button>
+
+            {aberto === "sino" && (
+              <div className="absolute right-0 top-11 z-20 w-80 rounded-xl bg-white p-3 text-sm shadow-lg ring-1 ring-[#e3ecf7]">
+                <p className="mb-2 font-bold text-marinho">Notificações</p>
+                {estado.notificacoes.length === 0 ? (
+                  <p className="text-[#5b6b7d]">Sem notificações.</p>
+                ) : (
+                  <ul className="max-h-72 space-y-2 overflow-y-auto">
+                    {estado.notificacoes.slice(0, 8).map((n, i) => (
+                      <li key={i} className="border-b border-[#f0f5fb] pb-2 text-[#1d2b3a]">{n}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+            {aberto === "menu" && (
+              <div className="absolute right-0 top-11 z-20 w-56 rounded-xl bg-white p-2 text-sm shadow-lg ring-1 ring-[#e3ecf7]">
+                <p className="px-3 py-2 text-[#5b6b7d]">{sessao?.email}</p>
+                <Link href={tema === "cliente" ? "/conta/perfil" : tema === "profissional" ? "/profissional/perfil" : "/admin/definicoes"} className="block rounded-lg px-3 py-2 hover:bg-fundo">
+                  Meu perfil
+                </Link>
+                <button type="button" onClick={sair} className="block w-full rounded-lg px-3 py-2 text-left text-[#b42318] hover:bg-[#fff1f3]">
+                  Terminar sessão
+                </button>
+              </div>
+            )}
+          </div>
         </header>
-        {children}
+
+        {papelCorreto ? children : <ExigeSessao papel={t.nomePapel} voltar={t.voltar} />}
       </div>
     </div>
   );

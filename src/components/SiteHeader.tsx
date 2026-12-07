@@ -1,44 +1,54 @@
 import Link from "next/link";
+import Logotipo from "@/components/Logotipo";
+import Icone from "@/components/Icones";
 
 const menu = [
-  { href: "/", label: "Início" },
-  { href: "/servicos", label: "Serviços ▾" },
-  { href: "/como-funciona", label: "Como Funciona" },
+  { href: "/", label: "Início", ativo: true },
+  { href: "/servicos", label: "Serviços", seta: true },
+  { href: "#como-funciona", label: "Como Funciona" },
   { href: "/precos", label: "Preços" },
-  { href: "/testemunhos", label: "Testemunhos" },
-  { href: "/contactos", label: "Contactos" },
+  { href: "#testemunhos", label: "Testemunhos" },
+  { href: "#contactos", label: "Contactos" },
 ];
 
 export default function SiteHeader() {
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-[#e3ecf7] bg-white px-6 py-3">
-      <Link href="/" className="flex items-center gap-2" aria-label="SUA CASA BRILHANDO - início">
-        <span className="relative h-11 w-13 rounded-xl bg-azul" aria-hidden="true">
-          <span className="absolute bottom-2 left-2 right-2 h-3 rounded bg-amarelo" />
-        </span>
-        <span className="leading-none">
-          <span className="block text-lg font-extrabold text-azul">
-            SUA CASA <span className="text-[#f5b400]">BRILHANDO</span>
-          </span>
-          <span className="mt-0.5 block text-[10px] font-medium text-[#5b6b7d]">A limpeza que a sua casa merece!</span>
-        </span>
-      </Link>
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 bg-white px-5 py-3 shadow-[0_2px_12px_rgba(18,59,103,0.07)] lg:px-8">
+      <Logotipo />
 
-      <nav className="hidden items-center gap-4 text-[13px] lg:flex" aria-label="Principal">
+      <nav className="hidden items-center gap-6 text-[14px] text-marinho xl:flex" aria-label="Principal">
         {menu.map((item) => (
-          <Link key={item.href} href={item.href} className="hover:text-azul">
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-current={item.ativo ? "page" : undefined}
+            className={`inline-flex items-center gap-1 hover:text-azul ${item.ativo ? "font-semibold text-azul" : ""}`}
+          >
             {item.label}
+            {item.seta && <Icone nome="chevronBaixo" size={14} />}
           </Link>
         ))}
       </nav>
 
-      <div className="flex items-center gap-2">
-        <Link href="/entrar" className="rounded-md bg-azul px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#127bc4]">
+      <div className="flex items-center gap-2.5">
+        <Link href="/entrar" className="rounded-lg bg-azul px-5 py-2 text-sm font-bold text-white hover:bg-[#127bc4]">
           Entrar
         </Link>
-        <Link href="/registar" className="rounded-md bg-amarelo px-4 py-1.5 text-sm font-semibold text-marinho hover:brightness-95">
+        <Link href="/registar" className="rounded-lg bg-amarelo px-5 py-2 text-sm font-bold text-marinho hover:brightness-95">
           Registar
         </Link>
+        <details className="relative xl:hidden">
+          <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[#d6e4f2] text-marinho" aria-label="Abrir menu">
+            <span className="text-lg leading-none" aria-hidden="true">☰</span>
+          </summary>
+          <nav aria-label="Principal (telemóvel)" className="absolute right-0 z-40 mt-2 flex w-56 flex-col rounded-xl bg-white p-2 shadow-lg ring-1 ring-[#e3ecf7]">
+            {menu.map((item) => (
+              <Link key={item.label} href={item.href} className="rounded-lg px-3 py-2 text-sm text-marinho hover:bg-fundo">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </details>
       </div>
     </header>
   );

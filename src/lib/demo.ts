@@ -1,16 +1,49 @@
 // Dados de demonstração. Todos marcados como DEMO: não são dados reais.
+// Preços, avaliações e contactos reais devem vir da base de dados ou ser confirmados pelo cliente.
 export const DEMO_LABEL = "DEMO";
 
 export const categorias = [
-  { slug: "domestica", titulo: "Limpeza doméstica", sub: "Casas e apartamentos", cor: "bg-azul", icone: "home" },
-  { slug: "empresarial", titulo: "Limpeza empresarial", sub: "Escritórios e lojas", cor: "bg-verde", icone: "building" },
-  { slug: "profunda", titulo: "Limpeza profunda", sub: "Após obras e mudanças", cor: "bg-[#f97316]", icone: "broom" },
-  { slug: "alojamento", titulo: "Alojamento local", sub: "Preparação de apartamentos", cor: "bg-roxo", icone: "bed" },
+  { slug: "domestica", titulo: "Limpeza doméstica", sub: "Casas e apartamentos", cor: "bg-gradient-to-br from-[#2aa0f0] to-[#1270c4]", icone: "casa" },
+  { slug: "empresarial", titulo: "Limpeza empresarial", sub: "Escritórios e lojas", cor: "bg-gradient-to-br from-[#3ed57c] to-[#1fa957]", icone: "edificio" },
+  { slug: "profunda", titulo: "Limpeza profunda", sub: "Após obras e mudanças", cor: "bg-gradient-to-br from-[#ff9a72] to-[#f26e47]", icone: "vassoura" },
+  { slug: "alojamento", titulo: "Alojamento local", sub: "Preparação de apartamentos", cor: "bg-gradient-to-br from-[#9a6bf0] to-[#7044d6]", icone: "cama" },
 ] as const;
 
 export const slides = [
   { titulo: "Limpeza Profissional", destaque: "com um simples clique!", texto: "Casas, escritórios e muito mais...\ncom qualidade, confiança e preço justo." },
-  { titulo: "Limpeza de escritórios", destaque: "sempre cuidados.", texto: "Um espaço de trabalho sempre cuidado." },
-  { titulo: "Limpeza profunda", destaque: "do chão ao teto.", texto: "Uma limpeza detalhada, do chão ao teto." },
-  { titulo: "Alojamento local", destaque: "com confiança.", texto: "Prepare o próximo hóspede com confiança." },
+  { titulo: "Limpeza empresarial", destaque: "sempre cuidada.", texto: "Um espaço de trabalho sempre cuidado.\nCom horários que se adaptam ao seu negócio." },
+  { titulo: "Limpeza profunda", destaque: "do chão ao teto.", texto: "Uma limpeza detalhada, do chão ao teto.\nIdeal após obras e mudanças." },
+  { titulo: "Alojamento local", destaque: "com confiança.", texto: "Prepare o próximo hóspede com confiança.\nApartamentos prontos a receber." },
 ] as const;
+
+export const passos = [
+  { titulo: "Escolher serviço", texto: "Selecione o tipo de limpeza e as opções de que precisa.", icone: "lista" },
+  { titulo: "Marcar data", texto: "Escolha um dia e um horário disponíveis.", icone: "calendario" },
+  { titulo: "Pagar online", texto: "Pague na plataforma e acompanhe a sua reserva.", icone: "cartao" },
+] as const;
+
+export const beneficios = [
+  { titulo: "Marcação em poucos cliques", texto: "Faça o pedido sem telefonemas.", icone: "calendario" },
+  { titulo: "Pagamento online", texto: "Pague a reserva diretamente na plataforma.", icone: "cartao" },
+  { titulo: "Preço antes de confirmar", texto: "O valor é apresentado antes do pagamento.", icone: "euro" },
+  { titulo: "Acompanhe a reserva", texto: "Veja o estado de cada serviço na sua área pessoal.", icone: "relogio" },
+] as const;
+
+export const testemunhos = [
+  { nome: "Cliente de exemplo 1", texto: "Texto de demonstração: a limpeza foi pontual e a casa ficou impecável." },
+  { nome: "Cliente de exemplo 2", texto: "Texto de demonstração: marcação simples e atendimento cuidado." },
+  { nome: "Cliente de exemplo 3", texto: "Texto de demonstração: recomendo para limpezas após obras." },
+] as const;
+
+export const faq = [
+  { pergunta: "Como é calculado o preço?", resposta: "O valor é apresentado antes do pagamento. A política de preços está por confirmar pelo cliente." },
+  { pergunta: "Posso cancelar uma reserva?", resposta: "As regras de cancelamento, com prazos e eventual reembolso, estão por confirmar pelo cliente." },
+  { pergunta: "Quais formas de pagamento são aceites?", resposta: "O pagamento é feito online na plataforma. Os métodos disponíveis estão por confirmar." },
+  { pergunta: "Como me torno profissional?", resposta: "Registe-se como profissional. A conta fica em análise até à aprovação pela administração." },
+] as const;
+
+export const contactos = {
+  email: "[Email a definir]",
+  telefone: "[Telefone a definir]",
+  morada: "[Morada a definir]",
+} as const;
