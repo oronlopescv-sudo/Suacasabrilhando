@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SUA CASA BRILHANDO - Site (Next.js)
 
-## Getting Started
+Versão 0.1: desenho de referência do mockup. Ainda não tem base de dados, autenticação nem pagamentos.
 
-First, run the development server:
+## Instruções
+
+Requisitos: Node.js 20 ou superior, npm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install          # instalar dependências
+npm run dev          # desenvolvimento em http://localhost:3000
+npm run build        # gerar a versão de produção
+npm start            # correr a versão de produção (depois de build)
+npx tsc --noEmit     # verificar tipos
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Estrutura
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `src/app/layout.tsx` e `globals.css`: fontes e cores da marca (`@theme`).
+- `src/lib/demo.ts`: categorias e slides (dados DEMO, editáveis).
+- `src/components/SiteHeader.tsx`: cabeçalho público.
+- `src/components/HeroCarousel.tsx`: carrossel (anterior/seguinte, indicadores, automático, pausa ao passar o rato).
+- `src/components/CategoriasCards.tsx`: 4 cartões de categoria.
+- `src/components/PanelShell.tsx`: layout comum dos painéis (menu lateral + cabeçalho).
+- `src/app/page.tsx`: página inicial. `src/app/conta/`, `src/app/profissional/`, `src/app/admin/`: painéis.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Fotografias
 
-## Learn More
+As fotos são caixas com o texto «[Foto ...]». Para as substituir:
+1. Colocar as imagens em `public/imagens/`.
+2. No `HeroCarousel.tsx`, trocar o `div` de foto por `<Image src="/imagens/..." fill alt="..." />` (componente `next/image`).
 
-To learn more about Next.js, take a look at the following resources:
+## Comparação com o mockup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Ecrã | Estado | Falta |
+|---|---|---|
+| Cabeçalho público | Igual (cores, menu, botões Entrar/Registar) | Menu compacto em telemóvel |
+| Hero + carrossel | Igual em layout e texto | Fotos reais; o mockup tem a foto a ocupar o lado direito |
+| 4 cartões de categoria | Igual (cores e textos) | Ícones da imagem original |
+| Painel do cliente | Igual em layout, KPIs e pedidos | Ligação a dados reais |
+| Painel da profissional | Igual em layout | Ligação a dados reais; o mockup diz «Empregada» |
+| Painel admin | Igual em layout, KPIs, tabela, gráfico e botões | Gráfico com dados reais |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Ainda por fazer no site público: secções «Como funciona», benefícios, testemunhos, FAQ e rodapé.
+Os links para páginas que não existem (ex.: /servicos, /conta/novo-pedido) dão erro 404 até serem criados.
 
-## Deploy on Vercel
+## Próximos passos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Completar o site público (secções abaixo do carrossel, rodapé).
+2. Adicionar fotografias reais.
+3. Ligar a Prisma + PostgreSQL e a autenticação (ver o prompt em `Sua_Casa_Brilhando_Fotos_e_Prompt.pdf`).
