@@ -1,0 +1,140 @@
+PROMPT PARA DESENVOLVIMENTO NEXT.JS
+
+Construis la plateforme web « SUA CASA BRILHANDO » comme une application Next.js fonctionnelle de bout en bout. Ce n'est pas une maquette statique : chaque bouton, formulaire, réservation, état et action administrative doit être relié à la base de données. Commence par un MVP fonctionnel, puis ajoute les fonctionnalités avancées.
+
+=== STACK ===
+- Next.js (App Router) + TypeScript
+- Tailwind CSS + composants de type shadcn/ui
+- Prisma ORM + PostgreSQL (compatible Supabase)
+- Authentification : Auth.js (credentials), mots de passe hachés (argon2 ou bcrypt), sessions en cookies httpOnly, SameSite=Lax
+- Validation : Zod sur toutes les Server Actions et Route Handlers (la validation côté serveur est obligatoire)
+- Formulaires : React Hook Form + Zod
+- Paiements : Stripe Checkout + Stripe Connect (comptes Express pour les prestataires) + webhooks vérifiés avec stripe.webhooks.constructEvent
+- Email : Resend (ou SMTP) pour confirmations, réinitialisation de mot de passe et notifications
+- Fichiers : bucket privé pour les documents des prestataires (accès uniquement via route authentifiée, URL signée de courte durée) ; images publiques dans un dossier séparé
+- Graphiques : Recharts
+- Tests : Vitest (calcul de prix, transitions d'état) + Playwright (parcours principaux)
+
+=== LANGUE, MONNAIE, CONFIGURATION ===
+- Interface, messages et validations en portugais de Portugal.
+- Pays, monnaie (EUR par défaut), TVA et commission sont configurables dans Definições, jamais figés dans le code. Formatage via Intl.NumberFormat.
+- Ne jamais inventer de prix, d'avis, de clients ou de statistiques réels. Les données de démonstration doivent être marquées « DEMO ».
+
+=== DESIGN ===
+- Couleurs : bleu principal #168DE2 (boutons, liens, navigation active) ; bleu marine #123B67 (titres, menu latéral, pied de page) ; turquoise #21B8D5 (détails) ; jaune #FFC928 (promotions, bouton de devis) ; vert #25C46A (confirmations, paiements, états positifs) ; violet #8654E8 (favoris, avaliações) ; corail #FF875A (alertes douces, campagnes) ; fond #F2F8FF et blanc pour les zones de lecture.
+- Police sans-serif moderne (Inter ou Manrope). Cartes arrondies, ombres discrètes, icônes cohérentes, animations subtiles.
+- Ne jamais dépendre uniquement de la couleur pour signaler un état (ajouter texte ou icône).
+- Contraste AA minimum, navigation au clavier, labels de formulaire.
+- Mobile first : menu compact sur téléphone, tableaux transformés en cartes sur petit écran.
+- Verbes d'action sur les boutons : « Pedir serviço », « Ver pedidos », « Aceitar trabalho ».
+
+=== SITE PUBLIC ===
+Routes : / , /servicos, /servicos/[slug], /como-funciona, /precos, /testemunhos, /contactos, /faq, /entrar, /registar, /recuperar-palavra-passe, /tornar-se-profissional, /termos, /privacidade, /cancelamento.
+- En-tête : logo à gauche ; menu Início, Serviços, Como funciona, Preços, Testemunhos, Contactos ; à droite Entrar et Registar.
+- Carrousel hero (composant client) avec 4 slides, chacun avec image, titre, texte, indicateurs, boutons précédent/suivant, défilement automatique moyen (pause au survol et au focus), mouvement doux, respect de prefers-reduced-motion :
+  1. Limpeza doméstica : « A sua casa limpa, sem perder tempo. »
+  2. Limpeza empresarial : « Um espaço de trabalho sempre cuidado. »
+  3. Limpeza profunda : « Uma limpeza detalhada, do chão ao teto. »
+  4. Alojamento local : « Prepare o próximo hóspede com confiança. »
+- Sous le carrousel : cartes colorées par catégorie, section « Como funciona » en 3 étapes (escolher serviço, marcar data, pagar online), avantages, témoignages (uniquement de vrais avis, sinon section masquée), FAQ, contacts, pied de page avec réseaux sociaux et documents légaux.
+- Page service : description, ce qui est inclus, durée estimée, prix ou méthode de calcul, photos, bouton « Pedir este serviço ». Les prix viennent de la base de données.
+- Tout le contenu du carrousel, des textes, des images, de la FAQ et des contacts est éditable dans /admin/conteudo.
+
+=== PORTAIL CLIENT (/conta) ===
+Menu : Painel principal, Novo pedido, Meus pedidos, Moradas, Pagamentos, Favoritos, Avaliações, Mensagens, Perfil, Sair.
+- Inscription, connexion, réinitialisation du mot de passe, profil.
+- Tableau de bord : cartes (pedidos ativos, próximos serviços, total pago, avaliações), bouton « Fazer novo pedido », liste des commandes récentes (date, service, prestataire, état).
+- Assistant de réservation en 5 étapes :
+  1. Service et options supplémentaires
+  2. Adresse, type de logement, dimension approximative, instructions d'accès
+  3. Date et créneau horaire, uniquement les disponibilités réelles (pas de conflit)
+  4. Récapitulatif avec prix calculé côté serveur
+  5. Paiement sur Stripe Checkout
+- Le prix est recalculé sur le serveur au moment du paiement. Ne jamais faire confiance au prix envoyé par le navigateur. Une promotion peut être appliquée (code, date de validité, règles).
+- La réservation est créée en « pendente_pagamento » et ne passe à « por_atribuir » qu'après le webhook checkout.session.completed. Le créneau est réservé pendant le paiement.
+- Notifications à l'attribution, au début et à la fin du service. Après conclusion : avaliação et commentaire (une seule fois par réservation).
+- Annulation selon les règles configurées (délai et éventuel remboursement).
+
+=== PORTAIL PRESTATAIRE (/profissional) ===
+Menu : Painel principal, Serviços disponíveis, Meus serviços, Calendário, Ganhos, Mensagens, Avaliações, Meu perfil, Sair.
+- Inscription : nom, email, téléphone, mot de passe, photo, présentation, zones de travail, disponibilité hebdomadaire et indisponibilités, expérience, compétences, types de service, upload privé des documents légalement requis, acceptation des conditions et information RGPD.
+- Le compte reste « Em análise » jusqu'à approbation par l'admin. Un prestataire non approuvé ne peut recevoir aucune réservation. États du compte : em análise, aprovada, suspensa, recusada.
+- Services disponibles : zone, date, durée estimée, rémunération prévue. Avant acceptation, n'afficher aucune donnée sensible du client (ni adresse exacte, ni nom complet, ni instructions d'accès).
+- Après acceptation : seules les données nécessaires au service sont visibles (adresse, instructions, créneau).
+- Accepter ou refuser dans un délai défini. Agenda, historique, gains, paiements en attente et effectués, note moyenne, commentaires, messages.
+
+=== CYCLE DES RÉSERVATIONS ===
+pendente_pagamento -> por_atribuir -> aceite (prestataire) -> confirmado -> em_execucao -> concluído
+États alternatifs : cancelado, recusado (retour à por_atribuir), em_disputa.
+- Chaque transition écrit dans booking_status_history : état précédent, nouvel état, date, heure, utilisateur responsable, motif.
+- Les transitions sont validées côté serveur (machine d'état explicite, tests unitaires sur les transitions interdites).
+
+=== PANNEAU ADMIN (/admin) ===
+Menu : Dashboard, Clientes, Profissionais, Serviços, Reservas, Pagamentos, Promoções, Reclamações, Relatórios, Conteúdo, Utilizadores, Definições.
+- Accès par rôle : admin, suporte, financeiro, lecture seule. Les permissions sont vérifiées sur chaque page et chaque action serveur, pas seulement dans le menu.
+- Dashboard : clients inscrits, prestataires approuvés, réservations, réservations à confirmer, volume financier, graphiques par période, réservations récentes avec filtres (date, état, service, prestataire), alertes (nouvelles candidatures, réservations sans prestataire, paiements échoués, réclamations).
+- Profissionais : analyser les candidatures, voir et valider les documents (accès privé), approuver, suspendre, consulter la performance.
+- Serviços : catégories, descriptions, options, prix et durée estimée, configurés par l'admin.
+- Reservas : voir les détails, attribuer ou changer de prestataire, reprogrammer, gérer les annulations.
+- Pagamentos : transactions, remboursements (si autorisés), commissions, transferts, réconciliation. L'admin ne voit jamais de données complètes de carte.
+- Promoções : codes, dates de validité, règles.
+- Reclamações : ouvrir, suivre et clôturer les litiges.
+- Relatórios : réservations, facturation, commissions, annulations, avaliações. Recherche, filtres, pagination et export CSV.
+- Conteúdo : carrousel, images, textes, FAQ, contacts.
+- Utilizadores : créer les comptes staff, attribuer les rôles.
+- Definições : monnaie, TVA, zones de service, commission (en pourcentage, configurable, avec historique), notifications, intégrations.
+- Toutes les actions importantes sont enregistrées dans audit_logs (utilisateur, action, entité, avant/après, date, IP).
+
+=== PAIEMENTS ===
+- Stripe en mode test uniquement pour cette version. Rien ne doit être en production sans validation.
+- Le paiement client est confirmé uniquement par webhook signé. Ne jamais considérer un paiement comme réussi à partir de la page de retour.
+- Pour chaque réservation, enregistrer : montant brut, frais Stripe, commission plateforme (snapshot du taux au moment de la réservation), montant net dû au prestataire, état du transfert.
+- Transfert au prestataire : seulement après conclusion du service, selon les règles contractuelles et l'état du compte Connect. Commencer par le mode test.
+- Remboursements : initiés par l'admin autorisé, enregistrés dans payments et audités.
+- Ne jamais stocker de numéro de carte ni de code de sécurité. Uniquement les identifiants Stripe et les états.
+- Écouter les webhooks : payment_intent.succeeded, payment_intent.payment_failed, checkout.session.completed, charge.refunded, account.updated, transfer.created. Idempotence obligatoire (table des événements déjà traités).
+
+=== BASE DE DONNÉES ===
+Prisma schema, migrations et seed pour : users, customer_profiles, worker_profiles, worker_documents, service_categories, services, service_options, addresses, availability, bookings, booking_status_history, payments, payouts, commissions, reviews, messages, notifications, promo_codes, admin_roles, audit_logs, complaints, site_content, settings, stripe_events.
+- Clés étrangères, index sur les colonnes filtrées (état, date, zone, prestataire), montants en centimes (Int), dates en UTC.
+- Seed : un compte de démonstration par profil (cliente@demo.local, profissional@demo.local, admin@demo.local) avec mot de passe lu depuis l'environnement, données marquées « DEMO ».
+
+=== SÉCURITÉ ===
+- Contrôle d'accès par rôle sur chaque route et action serveur. Un client ne voit que ses propres données ; un prestataire ne voit que les données de ses réservations attribuées.
+- Limitation des tentatives de connexion (par IP et par compte).
+- Protection CSRF : Server Actions avec vérification d'origine ; Route Handlers qui modifient des données vérifient Origin et le token.
+- Prévention XSS (échappement React, pas de dangerouslySetInnerHTML sur du contenu utilisateur) et injection SQL (Prisma uniquement, pas de SQL brut non paramétré).
+- Uploads : limite de taille, vérification du type réel (signature binaire, pas seulement l'extension), nom aléatoire (UUID), stockage hors dossier public pour les documents.
+- Cookies sécurisés en production (secure, httpOnly), en-têtes de sécurité (CSP, HSTS, X-Frame-Options).
+- RGPD : page de politique de confidentialité, consentement, export des données, demande de rectification et de suppression/anonymisation depuis le profil, journal des demandes.
+- Ne jamais exposer les variables secrètes côté client (pas de préfixe NEXT_PUBLIC pour les clés secrètes).
+
+=== QUALITÉ ET LIVRAISON ===
+- Tous les boutons et formulaires doivent fonctionner. Chaque écran a des états de chargement, vide, succès et erreur.
+- Validation des champs avec messages clairs en portugais de Portugal.
+- Livrer :
+  1. Arborescence du projet (app/, components/, lib/, prisma/, tests/)
+  2. prisma/schema.prisma, migrations et seed
+  3. .env.example sans secrets, avec toutes les variables documentées
+  4. README avec installation locale, puis déploiement sur VPS Hostinger (Node.js LTS, PostgreSQL, PM2 ou Docker, Nginx en reverse proxy, HTTPS avec Let's Encrypt, sauvegardes de la base)
+  5. Configuration Stripe en mode test (instructions Stripe CLI pour les webhooks en local)
+  6. Comptes de démonstration par profil
+  7. Tests qui passent (unitaires et parcours principaux)
+
+=== PHASES ===
+- Phase 1 (base) : identité visuelle, site public, authentification à trois profils (client, prestataire, admin), base de données, dashboards initiaux, catalogue et demande de réservation.
+- Phase 2 (opération) : approbation des prestataires, calendrier, attribution, états des services, notifications, messages basiques, avaliações.
+- Phase 3 (paiements) : Stripe en test, paiements approuvés et refusés, remboursements, webhooks, commissions et transferts.
+- Phase 4 (lancement) : tests de sécurité, accessibilité, mobile et performance ; domaine, HTTPS, sauvegardes, emails et monitoring ; relecture des textes légaux.
+Fais les phases 1 et 2 d'abord, avec le paiement en test branché de bout en bout.
+
+=== CRITÈRES D'ACCEPTATION ===
+- Un client crée un compte, demande un service, paie en test et suit sa réservation.
+- Un prestataire s'inscrit, attend l'approbation, puis accepte un service attribué.
+- L'admin approuve les prestataires, gère les réservations, définit les prix et consulte les paiements.
+- Les permissions empêchent chaque profil d'accéder aux données d'autrui sans nécessité.
+- Le carrousel et le contenu de la page d'accueil se modifient depuis le panneau admin.
+- Le site fonctionne sur téléphone et ordinateur, sans éléments coupés ni boutons inactifs.
+
+=== À CONFIRMER PAR LE CLIENT (ne pas inventer) ===
+Pays d'opération, monnaie, fournisseur de paiement disponible, modèle contractuel des prestataires, politique de prix, commission, règles d'annulation, zones de service, documents requis. Signale ces points comme paramètres configurables et ne prends aucune décision légale, fiscale ou sociale à leur place.
