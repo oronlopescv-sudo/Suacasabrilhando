@@ -1,0 +1,31 @@
+{
+  "projeto": "SUA CASA BRILHANDO (suacasabrilhando) — marketplace de limpezas, Mindelo/São Vicente",
+  "repo": "oronlopescv-sudo/Suacasabrilhando (público, main)",
+  "atualizado": "2026-12-08",
+  "stack": { "next": "16.5.1", "react": "19.3.1", "bd": "PostgreSQL (OrsonPainel, pg direto)", "pagamento": "Stripe Checkout (sk_test quando o dono fornecer)", "paineis": ["conta", "profissional", "admin"] },
+  "regra": "NADA de demonstração — todos os dados vivem no PostgreSQL; sem base, os ecrãs ficam honestamente vazios",
+  "feito": [
+    "Site público completo: hero carrossel, categorias, como funciona, benefícios, FAQ, contactos, preços, galeria com comentários reais (BD), termos/privacidade",
+    "Testemunhos falsos REMOVIDOS (só volta quando houver avaliações reais)",
+    "Contas reais: registar/entrar (bcrypt 12) + cookie sessão HMAC (APP_SECRET) sair/perfil; limites de tentativa 8/15min",
+    "Reservas: fluxo 5 passos persiste no servidor, preço recalculado no servidor (catálogo da BD), máquina de estados validada no servidor com histórico",
+    "Estados: pendente_pagamento → por_atribuir → aceite → confirmado → em_execucao → concluido (cancelado/recusado; aceitar/atribuir/recusar/libertar)",
+    "Promos: BEMVINDO10 10% até 31-12 (BD), admin cria/altera/remove; comissão % definível no admin (aplica-se em cada reserva)",
+    "Avaliações 1-5 só após conclusão; favoritos; mensagens internas; galeria com comentários moderados",
+    "Stripe: checkout cria reserva pendente_pagamento; a página de retorno verifica o pagamento NO SERVIDOR antes de passar a por_atribuir (sem webhook, sem confiança na página de retorno)",
+    "Painel admin: dashboard KPIs reais, reservas, profissionais (aprovar/suspender), servicos (preços), pagamentos, promos, galeria comentários, definicoes",
+    "Painel profissional: disponíveis, os meus, aceitar/recusar/libertar/iniciar/concluir",
+    "Dockerfile + scripts/prepare-db.mjs (esquema + sementes de conteúdo idempotentes)",
+    "Deploy: app 'suacasabrilhando' no OrsonPainel (porta pública) + BD postgres 'suacasabrilhando-dados'",
+    "Build TSC limpo, zero menções a demo no código"
+  ],
+  "falta": [
+    "Dono: STRIPE sk_test_… (e webhook com segredo) para pagamentos online",
+    "Dono: contactos reais (email/telefone/morada) em src/lib/conteudo.ts",
+    "Fase 2+: uploads de documentos das profissionais (bucket privado), mensagens por utilizador, notificações por email (Resend), webhooks Stripe idempotentes e relatórios+CSV",
+    "Domínio próprio + SSL (dono decide o nome)"
+  ],
+  "fichas": { "app": "op-suacasabrilhando (OrsonPainel neste VM)", "bd": "opdb-suacasabrilhando-dados (postgres interno)", "envs": "no painel (DATABASE_URL, APP_SECRET, PORT)" },
+  "pusher": "/root/push-suacasabrilhando.py (mesmo padrão dos outros; fetch+reset depois)",
+  "prompt_original": "docs/PROMPT_NEXTJS.txt (fases 1+2 pedidas; pagamentos em modo teste ligados de ponta a ponta)"
+}
