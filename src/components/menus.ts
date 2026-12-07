@@ -17,6 +17,7 @@ export const menuAdmin: MenuItem[] = [
   { href: "/admin/servicos", label: "Serviços", icone: "lista" },
   { href: "/admin/pagamentos", label: "Pagamentos", icone: "cartao" },
   { href: "/admin/promocoes", label: "Promoções", icone: "etiqueta" },
+  { href: "/admin/galeria", label: "Galeria", icone: "mensagem" },
   { href: "/admin/relatorios", label: "Relatórios", icone: "ficheiro" },
   { href: "/admin/definicoes", label: "Definições", icone: "definicoes" },
 ];

@@ -10,10 +10,10 @@ export const categorias = [
 ] as const;
 
 export const slides = [
-  { titulo: "Limpeza Profissional", destaque: "com um simples clique!", texto: "Casas, escritórios e muito mais...\ncom qualidade, confiança e preço justo." },
-  { titulo: "Limpeza empresarial", destaque: "sempre cuidada.", texto: "Um espaço de trabalho sempre cuidado.\nCom horários que se adaptam ao seu negócio." },
-  { titulo: "Limpeza profunda", destaque: "do chão ao teto.", texto: "Uma limpeza detalhada, do chão ao teto.\nIdeal após obras e mudanças." },
-  { titulo: "Alojamento local", destaque: "com confiança.", texto: "Prepare o próximo hóspede com confiança.\nApartamentos prontos a receber." },
+  { titulo: "Limpeza Profissional", imagem: "/imagens/hero-foto-direita-mockup.jpg", destaque: "com um simples clique!", texto: "Casas, escritórios e muito mais...\ncom qualidade, confiança e preço justo." },
+  { titulo: "Limpeza empresarial", imagem: "/imagens/banner-sala-cliente-mockup.jpg", destaque: "sempre cuidada.", texto: "Um espaço de trabalho sempre cuidado.\nCom horários que se adaptam ao seu negócio." },
+  { titulo: "Limpeza profunda", imagem: "/imagens/banner-material-limpeza-mockup.jpg", destaque: "do chão ao teto.", texto: "Uma limpeza detalhada, do chão ao teto.\nIdeal após obras e mudanças." },
+  { titulo: "Alojamento local", imagem: "/imagens/hero-mulher-limpeza-mockup.jpg", destaque: "com confiança.", texto: "Prepare o próximo hóspede com confiança.\nApartamentos prontos a receber." },
 ] as const;
 
 export const passos = [

@@ -5,7 +5,7 @@
 // Todas as regras de negócio (preço, transições de estado, permissões) estão aqui
 // e devem ser repetidas no servidor quando existir backend.
 
-import { calcularPreco, SERVICOS_INICIAIS, PROMOS_INICIAIS } from "@/lib/catalogo";
+import { calcularPreco, GALERIA_INICIAL, SERVICOS_INICIAIS, PROMOS_INICIAIS } from "@/lib/catalogo";
 export { calcularPreco } from "@/lib/catalogo";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
@@ -87,6 +87,10 @@ export type Promo = { codigo: string; percent: number; validade: string; ativo: 
 
 export type Utilizador = { email: string; password: string; nome: string; telefone: string; role: Role; workerId?: string };
 
+export type Comentario = { id: string; autor: string; texto: string; quando: string };
+
+export type ItemGaleria = { id: string; titulo: string; legenda: string; imagem: string; comentarios: Comentario[] };
+
 export type Mensagem = { id: string; de: Role; para: Role; texto: string; quando: string };
 
 export type Estado_ = {
@@ -101,6 +105,7 @@ export type Estado_ = {
   comissaoPercent: number;
   mensagens: Mensagem[];
   notificacoes: string[];
+  galeria: ItemGaleria[];
 };
 
 export const ESTADO_LABEL: Record<Estado, string> = {
@@ -160,6 +165,7 @@ const SEED: Estado_ = {
     },
   ],
   pagamentos: [],
+  galeria: GALERIA_INICIAL,
   promos: PROMOS_INICIAIS,
   favoritos: [],
   comissaoPercent: 15,
@@ -224,6 +230,8 @@ type Acoes = {
   enviarMensagem: (texto: string, para: Role) => void;
   reiniciarDemo: () => void;
   notificar: (texto: string) => void;
+  comentarGaleria: (itemId: string, texto: string) => boolean;
+  removerComentario: (itemId: string, comentarioId: string) => void;
 };
 
 const Contexto = createContext<Acoes | null>(null);
@@ -478,6 +486,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         window.localStorage.removeItem(CHAVE);
         setEstado(SEED);
       },
+      comentarGaleria: (itemId, texto) => {
+        if (!sessao || !texto.trim()) return false;
+        const autor = sessao.nome;
+        atualizar((e) => ({
+          ...e,
+          galeria: e.galeria.map((g) =>
+            g.id === itemId
+              ? { ...g, comentarios: [...g.comentarios, { id: novoId("C-"), autor, texto: texto.trim().slice(0, 500), quando: agora() }] }
+              : g,
+          ),
+        }));
+        return true;
+      },
+      removerComentario: (itemId, comentarioId) =>
+        atualizar((e) => ({
+          ...e,
+          galeria: e.galeria.map((g) => (g.id === itemId ? { ...g, comentarios: g.comentarios.filter((c) => c.id !== comentarioId) } : g)),
+        })),
       notificar: (texto) => atualizar((e) => notificar(e, texto)),
     };
   }, [estado, sessao, atualizar, pronto]);

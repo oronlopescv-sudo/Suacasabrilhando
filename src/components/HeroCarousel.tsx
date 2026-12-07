@@ -32,13 +32,15 @@ export default function HeroCarousel() {
       onFocus={() => setPausado(true)}
       onBlur={() => setPausado(false)}
     >
-      {/* Fotografia de fundo (recorte do mockup; substituir por fotografia real) */}
-      <div
-        role="img"
-        aria-label={`Imagem de destaque ${atual + 1}`}
-        className="absolute inset-y-0 right-0 w-[50%] bg-cover bg-[position:left_center] transition-opacity duration-700"
-        style={{ backgroundImage: "url(/imagens/hero-foto-direita-mockup.jpg)" }}
-      />
+      {/* Uma fotografia por slide; a troca é feita com transição de opacidade */}
+      {slides.map((s, i) => (
+        <div
+          key={s.titulo}
+          aria-hidden="true"
+          className={`absolute inset-y-0 right-0 w-[50%] bg-cover bg-[position:left_center] transition-opacity duration-700 ${i === atual ? "opacity-100" : "opacity-0"}`}
+          style={{ backgroundImage: `url(${s.imagem})` }}
+        />
+      ))}
       {/* Véu branco à esquerda para leitura do texto */}
       <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/10 to-transparent" />
 

@@ -1,6 +1,6 @@
 // Catálogo e regras de preço partilhados entre o browser e o servidor.
 // O servidor usa estes valores para calcular o total antes de criar a cobrança Stripe.
-import type { Servico } from "@/lib/store";
+import type { ItemGaleria, Servico } from "@/lib/store";
 
 export const SERVICOS_INICIAIS: Servico[] = [
     { slug: "limpeza-domestica", nome: "Limpeza doméstica", sub: "Casas e apartamentos", categoria: "domestica", precoBase: 4500, duracaoH: 3, opcoes: [{ id: "frigorifico", nome: "Interior do frigorífico", preco: 1500 }, { id: "janelas", nome: "Janelas", preco: 2000 }], ativo: true },
@@ -21,3 +21,16 @@ export function calcularPreco(servico: Servico, opcoesIds: string[], area: numbe
   const desconto = Math.round((subtotal * promoPercent) / 100);
   return { total: subtotal - desconto, desconto, opcoes, multiplicador };
 }
+
+export const GALERIA_INICIAL: ItemGaleria[] = [
+  { id: "g1", titulo: "Sala de estar", legenda: "Limpeza completa de sala com acabamento em madeira.", imagem: "/imagens/banner-sala-cliente-mockup.jpg", comentarios: [
+    { id: "c1", autor: "Ana Pereira", texto: "Ficou impecável, obrigada!", quando: "2026-11-20T10:00:00.000Z" },
+  ] },
+  { id: "g2", titulo: "Equipa em ação", legenda: "Profissionais com material próprio e ecológico.", imagem: "/imagens/hero-mulher-limpeza-mockup.jpg", comentarios: [] },
+  { id: "g3", titulo: "Material de limpeza", legenda: "Produtos e equipamento preparados para cada serviço.", imagem: "/imagens/banner-material-limpeza-mockup.jpg", comentarios: [] },
+  { id: "g4", titulo: "Cozinha após a limpeza", legenda: "Interior de frigorífico e bancadas.", imagem: "/imagens/pedido-miniatura-1-mockup.jpg", comentarios: [
+    { id: "c2", autor: "Orson Lopes", texto: "Muito bom serviço, recomendo.", quando: "2026-11-28T15:30:00.000Z" },
+  ] },
+  { id: "g5", titulo: "Janelas brilhantes", legenda: "Limpeza de janelas e caixilharias.", imagem: "/imagens/pedido-miniatura-2-mockup.jpg", comentarios: [] },
+  { id: "g6", titulo: "Escritório", legenda: "Limpeza empresarial fora do horário de trabalho.", imagem: "/imagens/servico-miniatura-1-mockup.jpg", comentarios: [] },
+];
