@@ -25,9 +25,9 @@ export default function Servicos() {
   const disponiveis = estado.reservas.filter((r) => r.estado === "por_atribuir" && !r.recusadasPor.includes(eu?.id ?? ""));
   const meus = estado.reservas.filter((r) => r.profissionalId === eu?.id);
 
-  const aceitar = (id: string) => setMsg(aceitarReserva(id) ? { tipo: "sucesso", texto: "Serviço aceite. Os dados do cliente já estão visíveis." } : { tipo: "erro", texto: "Não foi possível aceitar este serviço." });
-  const iniciar = (r: Reserva) => setMsg(mudarEstado(r.id, "em_execucao", sessao?.email ?? "") ? { tipo: "sucesso", texto: "Serviço iniciado." } : { tipo: "erro", texto: "O serviço só pode ser iniciado depois de confirmado pela administração." });
-  const concluir = (r: Reserva) => setMsg(mudarEstado(r.id, "concluido", sessao?.email ?? "") ? { tipo: "sucesso", texto: "Serviço concluído. O cliente pode agora avaliar." } : { tipo: "erro", texto: "Não foi possível concluir." });
+  const aceitar = async (id: string) => { const ok = await aceitarReserva(id); setMsg(ok ? { tipo: "sucesso", texto: "Serviço aceite. Os dados do cliente já estão visíveis." } : { tipo: "erro", texto: "Não foi possível aceitar este serviço." }); };
+  const iniciar = async (r: Reserva) => { const ok = await mudarEstado(r.id, "em_execucao", sessao?.email ?? ""); setMsg(ok ? { tipo: "sucesso", texto: "Serviço iniciado." } : { tipo: "erro", texto: "O serviço só pode ser iniciado depois de confirmado pela administração." }); };
+  const concluir = async (r: Reserva) => { const ok = await mudarEstado(r.id, "concluido", sessao?.email ?? ""); setMsg(ok ? { tipo: "sucesso", texto: "Serviço concluído. O cliente pode agora avaliar." } : { tipo: "erro", texto: "Não foi possível concluir." }); };
 
   const linhaDados = (r: Reserva) => (
     <p className="mt-1 text-xs text-[#5b6b7d]">{formatarData(r.data)} • {r.hora} • {r.morada} • {r.tipoImovel}, {r.area} m²{r.instrucoes ? ` • ${r.instrucoes}` : ""}</p>
@@ -73,7 +73,7 @@ export default function Servicos() {
                       <div className="mt-2"><Badge estado={r.estado} /></div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {r.estado === "aceite" && <Btn tipo="perigo" onClick={() => libertarReserva(r.id) && setMsg({ tipo: "info", texto: "Serviço libertado. Volta a estar disponível." })}>Libertar</Btn>}
+                      {r.estado === "aceite" && <Btn tipo="perigo" onClick={async () => { setMsg({ tipo: "info", texto: (await libertarReserva(r.id)) ? "Serviço libertado. Volta a estar disponível." : "Não foi possível libertar." }); }}>Libertar</Btn>}
                       {r.estado === "confirmado" && <Btn onClick={() => iniciar(r)}>Iniciar serviço</Btn>}
                       {r.estado === "em_execucao" && <Btn tipo="sucesso" onClick={() => concluir(r)}>Concluir serviço</Btn>}
                     </div>

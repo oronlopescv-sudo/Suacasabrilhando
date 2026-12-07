@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import { Btn, Cartao, Vazio, useQuery } from "@/components/ui";
-import { categorias } from "@/lib/demo";
+import { categorias } from "@/lib/conteudo";
 import { formatarEuros, useStore } from "@/lib/store";
 
 export default function Servicos() {
@@ -25,7 +25,7 @@ export default function Servicos() {
       <main className="flex-1 bg-[#f2f8ff] px-5 py-10 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <h1 className="mb-2 text-3xl font-extrabold text-marinho">Serviços</h1>
-          <p className="mb-6 text-sm text-[#5b6b7d]">Os preços base são exemplos de demonstração. A administração define os valores finais.</p>
+          <p className="mb-6 text-sm text-[#5b6b7d]">Os preços base vêm do catálogo. A administração actualiza os valores no painel quando quiser.</p>
           <div className="mb-6 flex flex-wrap gap-2">
             <button type="button" onClick={() => setCat("")} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${!cat ? "bg-azul text-white" : "bg-white text-marinho"}`}>Todos</button>
             {categorias.map((c) => (

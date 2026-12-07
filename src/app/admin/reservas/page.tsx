@@ -54,12 +54,12 @@ export default function AdminReservas() {
             <p className="mb-4 text-sm text-[#5b6b7d]">{nome(reserva.servico)} • {formatarData(reserva.data)} às {reserva.hora} • {reserva.morada}</p>
             <div className="flex flex-wrap gap-2">
               {aprovadas.map((p) => (
-                <Btn key={p.id} tipo="secundario" onClick={() => setMsg(atribuirProfissional(reserva.id, p.id) ? { tipo: "sucesso", texto: `Atribuído a ${p.nome}.` } : { tipo: "erro", texto: "Não foi possível atribuir (horário ocupado ou estado inválido)." })}>
+                <Btn key={p.id} tipo="secundario" onClick={async () => { const ok = await atribuirProfissional(reserva.id, p.id); setMsg(ok ? { tipo: "sucesso", texto: `Atribuído a ${p.nome}.` } : { tipo: "erro", texto: "Não foi possível atribuir (horário ocupado ou estado inválido)." }); }}>
                   Atribuir a {p.nome}
                 </Btn>
               ))}
-              {reserva.estado === "aceite" && reserva.profissionalId ? <Btn tipo="sucesso" onClick={() => setMsg(mudarEstado(reserva.id, "confirmado", "admin") ? { tipo: "sucesso", texto: "Reserva confirmada." } : { tipo: "erro", texto: "Transição não permitida." })}>Confirmar</Btn> : null}
-              {reserva.estado !== "concluido" && reserva.estado !== "cancelado" && <Btn tipo="perigo" onClick={() => { cancelarReserva(reserva.id) ? ok("Reserva cancelada.") : falha("Não é possível cancelar esta reserva."); }}>Cancelar reserva</Btn>}
+              {reserva.estado === "aceite" && reserva.profissionalId ? <Btn tipo="sucesso" onClick={async () => { const ok = await mudarEstado(reserva.id, "confirmado", "admin"); setMsg(ok ? { tipo: "sucesso", texto: "Reserva confirmada." } : { tipo: "erro", texto: "Transição não permitida." }); }}>Confirmar</Btn> : null}
+              {reserva.estado !== "concluido" && reserva.estado !== "cancelado" && <Btn tipo="perigo" onClick={async () => { (await cancelarReserva(reserva.id)) ? ok("Reserva cancelada.") : falha("Não é possível cancelar esta reserva."); }}>Cancelar reserva</Btn>}
               {reserva.estado === "cancelado" && estado.pagamentos.some((p) => p.reservaId === reserva.id && p.estado === "pago") && (
                 <Btn tipo="secundario" onClick={() => { const pg = estado.pagamentos.find((p) => p.reservaId === reserva.id && p.estado === "pago"); if (pg) { reembolsar(pg.id); ok("Reembolso efetuado."); } }}>Reembolsar</Btn>
               )}

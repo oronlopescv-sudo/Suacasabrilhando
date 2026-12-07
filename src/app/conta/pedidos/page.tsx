@@ -28,13 +28,13 @@ export default function Pedidos() {
   const lista = minhas.filter((r) => !filtro || r.estado === filtro);
   const nomeServico = (slug: string) => estado.servicos.find((s) => s.slug === slug)?.nome ?? slug;
 
-  const cancelar = (rid: string) => {
-    const ok = cancelarReserva(rid);
+  const cancelar = async (rid: string) => {
+    const ok = await cancelarReserva(rid);
     setMsg(ok ? { tipo: "sucesso", texto: "Reserva cancelada. Se já tinha pago, o reembolso fica registado." } : { tipo: "erro", texto: "Esta reserva já não pode ser cancelada." });
   };
 
-  const enviarAvaliacao = (rid: string) => {
-    const ok = avaliar(rid, nota, comentario.trim());
+  const enviarAvaliacao = async (rid: string) => {
+    const ok = await avaliar(rid, nota, comentario.trim());
     setMsg(ok ? { tipo: "sucesso", texto: "Obrigado pela avaliação." } : { tipo: "erro", texto: "Não foi possível guardar a avaliação." });
     if (ok) setComentario("");
   };

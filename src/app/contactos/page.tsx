@@ -3,7 +3,7 @@
 import { useState } from "react";
 import PaginaPublica from "@/components/PaginaPublica";
 import { Aviso, Btn, Campo, Cartao, inputClasse } from "@/components/ui";
-import { contactos } from "@/lib/demo";
+import { contactos } from "@/lib/conteudo";
 
 export default function Contactos() {
   const [nome, setNome] = useState("");

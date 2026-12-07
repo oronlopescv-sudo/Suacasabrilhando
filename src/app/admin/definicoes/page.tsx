@@ -7,7 +7,7 @@ import { Aviso, Btn, Campo, Cartao, inputClasse } from "@/components/ui";
 import { useStore } from "@/lib/store";
 
 export default function AdminDefinicoes() {
-  const { estado, definirComissao, reiniciarDemo } = useStore();
+  const { estado, definirComissao } = useStore();
   const [comissao, setComissao] = useState(String(estado.comissaoPercent));
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -29,9 +29,9 @@ export default function AdminDefinicoes() {
             <Btn type="submit" className="self-start">Guardar comissão</Btn>
           </form>
         </Cartao>
-        <Cartao titulo="Dados de demonstração">
-          <p className="mb-4 text-sm text-[#5b6b7d]">Repõe reservas, contas e pagamentos de exemplo guardados neste navegador.</p>
-          <Btn tipo="perigo" onClick={() => { if (window.confirm("Repor todos os dados de demonstração?")) reiniciarDemo(); }}>Repor dados de demonstração</Btn>
+        <Cartao titulo="Definições da plataforma">
+          <p className="mb-4 text-sm text-[#5b6b7d]">A comissão da plataforma aplica-se a cada reserva paga (valor registado no momento da reserva).</p>
+
         </Cartao>
       </div>
     </PanelShell>

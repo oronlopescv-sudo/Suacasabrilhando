@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { slides } from "@/lib/demo";
+import { slides } from "@/lib/conteudo";
 
 const INTERVALO_MS = 6000;
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { calcularPreco, PROMOS_INICIAIS, SERVICOS_INICIAIS } from "@/lib/catalogo";
-import { stripeServidor } from "@/lib/stripe-servidor";
-
+import { calcularPreco } from "@/lib/catalogo";
+import { lerSessao } from "@/lib/sessao";
+import { servicos as servicosDb, promos as promosDb, criarReserva, db } from "@/lib/db";
 
 const HORAS = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"];
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -11,39 +11,41 @@ function erro(mensagem: string, estado = 400) {
 }
 
 export async function POST(req: Request) {
-  const stripe = stripeServidor();
+  const stripe = (await import("@/lib/stripe-servidor")).stripeServidor();
   if (!stripe) return erro("Pagamento online ainda não está configurado (STRIPE_SECRET_KEY em falta).", 503);
+  const sess = await lerSessao();
+  if (!sess || sess.papel !== "cliente") return erro("Inicie sessão como cliente para pagar.", 401);
+  if (!db()) return erro("Base de dados não ligada — o pedido não fica registado.", 503);
 
   let corpo: Record<string, unknown>;
-  try {
-    corpo = await req.json();
-  } catch {
-    return erro("Pedido inválido.");
-  }
+  try { corpo = await req.json(); } catch { return erro("Pedido inválido."); }
 
   // Todos os valores são validados e o preço é recalculado no servidor.
-  const servico = SERVICOS_INICIAIS.find((s) => s.slug === corpo.servico && s.ativo);
-  if (!servico) return erro("Serviço indisponível.");
+  const lista = await servicosDb();
+  const linha = lista.find((x) => x.slug === corpo.servico && x.ativo);
+  if (!linha) return erro("Serviço indisponível.");
+  const servico = { slug: linha.slug, nome: linha.nome, sub: linha.sub, categoria: linha.categoria, precoBase: linha.preco_cents, duracaoH: linha.duracao_h, opcoes: linha.opcoes, ativo: linha.ativo };
 
   const data = String(corpo.data ?? "");
   if (!DATA_RE.test(data) || data < new Date().toISOString().slice(0, 10)) return erro("Data inválida.");
   const hora = String(corpo.hora ?? "");
-  if (!HORAS.includes(hora)) return erro("Hora inválida.");
+  if (!HORAS.includes(hora)) return erro("Horário indisponível.");
   const morada = String(corpo.morada ?? "").trim();
-  if (morada.length < 5) return erro("Indique a morada completa.");
-  const area = Number(corpo.area);
-  if (!(area > 0 && area <= 1000)) return erro("Área inválida.");
-  const tipoImovel = String(corpo.tipoImovel ?? "").slice(0, 60);
-  const instrucoes = String(corpo.instrucoes ?? "").trim().slice(0, 400);
+  if (!morada || morada.length > 300) return erro("Indica a morada do serviço.");
+  const tipoImovel = String(corpo.tipoImovel ?? "apartamento");
+  const area = Number(corpo.area ?? 0);
+  const instrucoes = String(corpo.instrucoes ?? "").trim().slice(0, 600);
 
-  const idsValidos = servico.opcoes.map((o) => o.id);
-  const opcoes = Array.isArray(corpo.opcoes) ? corpo.opcoes.filter((o): o is string => typeof o === "string" && idsValidos.includes(o)) : [];
-
+  const opcoes = Array.isArray(corpo.opcoes) ? corpo.opcoes.map(String).filter((x) => servico.opcoes.some((o) => o.id === x)) : [];
   const codigo = String(corpo.promo ?? "").trim().toUpperCase();
-  const promo = codigo ? PROMOS_INICIAIS.find((p) => p.ativo && p.codigo === codigo) : undefined;
-  if (codigo && !promo) return erro("Código promocional inválido.");
-
-  const total = calcularPreco(servico, opcoes, area, promo?.percent ?? 0).total;
+  let desconto = 0;
+  if (codigo) {
+    const lista2 = await promosDb();
+    const promo = lista2.find((p) => p.codigo === codigo && p.ativo && p.validade >= new Date().toISOString().slice(0, 10));
+    if (!promo) return erro("Código promocional inválido ou expirado.");
+    desconto = promo.percent;
+  }
+  const total = calcularPreco(servico, opcoes, area, desconto).total;
   if (total < 50) return erro("Valor abaixo do mínimo cobrável.");
 
   const origem = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin;
@@ -71,12 +73,30 @@ export async function POST(req: Request) {
         tipoImovel,
         area: String(area),
         instrucoes,
-        promo: promo?.codigo ?? "",
+        promo: codigo,
       },
       success_url: `${origem}/conta/pagamento-confirmar?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origem}/conta/novo-pedido?cancelado=1`,
     });
-    return NextResponse.json({ url: sessao.url });
+    // A reserva nasce AQUI, como pendente_pagamento; só passa a «por atribuir»
+    // quando a página de retorno verificação o pagamento no servidor.
+    const ref = "SCB-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const r = await criarReserva({
+      ref,
+      clienteEmail: sess.email,
+      clienteNome: sess.nome,
+      servicoSlug: servico.slug,
+      servicoNome: servico.nome,
+      data, hora, morada, tipoImovel,
+      area: isFinite(area) && area > 0 ? Math.round(area) : null,
+      instrucoes: instrucoes || null,
+      opcoesIds: opcoes,
+      precoCents: total,
+      estado: "pendente_pagamento",
+      stripeSessionId: sessao.id,
+    });
+    if (!r.ligado) return erro("Base de dados não ligada — o pedido não fica registado.", 503);
+    return NextResponse.json({ url: sessao.url, ref });
   } catch {
     return erro("Não foi possível iniciar o pagamento. Tente novamente.", 502);
   }

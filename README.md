@@ -1,12 +1,13 @@
-# SUA CASA BRILHANDO - Site (Next.js)
+# SUA CASA BRILHANDO — Site (Next.js 16)
 
-Versão 0.1: desenho de referência do mockup. Ainda não tem base de dados, autenticação nem pagamentos.
+Fase 1+ com base de dados PostgreSQL: contas reais (cliente/profissional/admin), catálogo, reservas com histórico de estados, pagamentos Stripe em modo teste, avaliações, promos e comentários. Nada fica em dados de demonstração.
 
 ## Instruções
 
 Requisitos: Node.js 20 ou superior, npm.
 
 ```bash
+cp .env.example .env  # e preenche DATABASE_URL + APP_SECRET
 npm install          # instalar dependências
 npm run dev          # desenvolvimento em http://localhost:3000
 npm run build        # gerar a versão de produção

@@ -5,7 +5,7 @@ export default function Privacidade() {
   return (
     <PaginaPublica titulo="Política de privacidade">
       <Cartao>
-        <Aviso>Texto modelo (DEMO). Deve ser revisto para o RGPD antes da publicação.</Aviso>
+        <Aviso>Texto modelo — a rever para o RGPD antes da publicação.</Aviso>
         <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#1d2b3a]">
           <p>Os dados pessoais são usados para criar a conta, gerir reservas e cumprir obrigações legais.</p>
           <p>Os documentos dos profissionais são guardados de forma privada e só são acedidos pela administração.</p>

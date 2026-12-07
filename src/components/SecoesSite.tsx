@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Icone, { type IconeNome } from "@/components/Icones";
 import Logotipo from "@/components/Logotipo";
-import { beneficios, contactos, DEMO_LABEL, faq, passos, testemunhos } from "@/lib/demo";
+import { beneficios, contactos, faq, passos } from "@/lib/conteudo";
 
 function Titulo({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
@@ -50,27 +50,7 @@ export function Beneficios() {
   );
 }
 
-export function Testemunhos() {
-  return (
-    <section id="testemunhos" aria-labelledby="titulo-testemunhos" className="bg-white px-5 py-14 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <Titulo id="titulo-testemunhos">Testemunhos</Titulo>
-        <p className="mt-2 text-center text-sm text-[#5b6b7d]">
-          <span className="rounded bg-amarelo px-1.5 py-0.5 text-xs font-bold text-marinho">{DEMO_LABEL}</span> Textos de demonstração, não são avaliações reais.
-        </p>
-        <ul className="mt-8 grid gap-5 md:grid-cols-3">
-          {testemunhos.map((t) => (
-            <li key={t.nome} className="rounded-2xl border border-[#e3ecf7] bg-white p-6 shadow-sm">
-              <p className="text-[#8654E8]" aria-hidden="true">★★★★★</p>
-              <p className="mt-2 text-sm text-[#243a52]">{t.texto}</p>
-              <p className="mt-3 text-sm font-bold text-marinho">{t.nome}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
+// Secção de testemunhos: só volta quando houver avaliações reais do site.
 
 export function Faq() {
   return (
@@ -147,7 +127,7 @@ export function RodapePublico() {
         </nav>
       </div>
       <p className="mx-auto mt-8 max-w-6xl border-t border-white/15 pt-5 text-xs text-[#9fb6cf]">
-        © SUA CASA BRILHANDO. Conteúdo de demonstração marcado como {DEMO_LABEL}.
+        © SUA CASA BRILHANDO.
       </p>
     </footer>
   );

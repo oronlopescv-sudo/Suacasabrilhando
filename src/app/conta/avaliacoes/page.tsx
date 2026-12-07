@@ -22,9 +22,9 @@ export default function Avaliacoes() {
   const porAvaliar = minhas.filter((r) => r.estado === "concluido" && !r.avaliacao);
   const feitas = minhas.filter((r) => r.avaliacao);
 
-  const enviar = (id: string) => {
+  const enviar = async (id: string) => {
     const n = notas[id] ?? { nota: 5, texto: "" };
-    const ok = avaliar(id, n.nota, n.texto.trim());
+    const ok = await avaliar(id, n.nota, n.texto.trim());
     setMsg(ok ? "Avaliação guardada. Obrigado." : "Não foi possível guardar a avaliação.");
   };
 

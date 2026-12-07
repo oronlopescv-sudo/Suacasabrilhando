@@ -12,11 +12,11 @@ export default function Registar() {
   const [dados, setDados] = useState({ nome: "", email: "", telefone: "", password: "", aceito: false });
   const [erro, setErro] = useState("");
 
-  const enviar = (e: React.FormEvent) => {
+  const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (dados.nome.trim().length < 2) return setErro("Indique o seu nome.");
     if (!dados.aceito) return setErro("Aceite os termos e a política de privacidade para continuar.");
-    const r = registar({ nome: dados.nome.trim(), email: dados.email, telefone: dados.telefone.trim(), password: dados.password });
+    const r = await registar({ nome: dados.nome.trim(), email: dados.email, telefone: dados.telefone.trim(), password: dados.password });
     if (!r.ok) return setErro(r.erro);
     router.push("/conta");
   };

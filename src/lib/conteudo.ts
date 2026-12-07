@@ -1,7 +1,4 @@
-// Dados de demonstração. Todos marcados como DEMO: não são dados reais.
-// Preços, avaliações e contactos reais devem vir da base de dados ou ser confirmados pelo cliente.
-export const DEMO_LABEL = "DEMO";
-
+// Conteúdo do site público (secções de apresentação, FAQ e contactos).
 export const categorias = [
   { slug: "domestica", titulo: "Limpeza doméstica", sub: "Casas e apartamentos", cor: "bg-gradient-to-br from-[#2aa0f0] to-[#1270c4]", icone: "casa" },
   { slug: "empresarial", titulo: "Limpeza empresarial", sub: "Escritórios e lojas", cor: "bg-gradient-to-br from-[#3ed57c] to-[#1fa957]", icone: "edificio" },
@@ -27,12 +24,6 @@ export const beneficios = [
   { titulo: "Pagamento online", texto: "Pague a reserva diretamente na plataforma.", icone: "cartao" },
   { titulo: "Preço antes de confirmar", texto: "O valor é apresentado antes do pagamento.", icone: "euro" },
   { titulo: "Acompanhe a reserva", texto: "Veja o estado de cada serviço na sua área pessoal.", icone: "relogio" },
-] as const;
-
-export const testemunhos = [
-  { nome: "Cliente de exemplo 1", texto: "Texto de demonstração: a limpeza foi pontual e a casa ficou impecável." },
-  { nome: "Cliente de exemplo 2", texto: "Texto de demonstração: marcação simples e atendimento cuidado." },
-  { nome: "Cliente de exemplo 3", texto: "Texto de demonstração: recomendo para limpezas após obras." },
 ] as const;
 
 export const faq = [

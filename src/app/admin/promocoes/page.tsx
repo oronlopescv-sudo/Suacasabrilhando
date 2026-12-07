@@ -13,9 +13,9 @@ export default function AdminPromocoes() {
   const [validade, setValidade] = useState("");
   const [msg, setMsg] = useState<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
 
-  const criar = (e: React.FormEvent) => {
+  const criar = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = criarPromo(codigo.trim().toUpperCase(), Number(percent), validade);
+    const r = await criarPromo(codigo.trim().toUpperCase(), Number(percent), validade);
     setMsg(r.ok ? { tipo: "sucesso", texto: "Promoção criada." } : { tipo: "erro", texto: r.erro });
     if (r.ok) setCodigo("");
   };

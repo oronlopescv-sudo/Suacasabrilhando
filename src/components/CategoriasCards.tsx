@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categorias } from "@/lib/demo";
+import { categorias } from "@/lib/conteudo";
 import Icone, { type IconeNome } from "@/components/Icones";
 
 // Cartões sobrepostos ao fundo do hero, como no mockup.

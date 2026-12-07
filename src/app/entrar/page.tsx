@@ -23,9 +23,9 @@ function Entrar() {
     if (pronto && sessao && q) router.replace(destino(sessao.role, q.get("voltar")));
   }, [pronto, sessao, q, router]);
 
-  const enviar = (e: React.FormEvent) => {
+  const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = login(email, password);
+    const r = await login(email, password);
     if (!r.ok) return setErro(r.erro);
     router.push(destino(r.role, q?.get("voltar") ?? null));
   };
@@ -46,12 +46,6 @@ function Entrar() {
         <p className="mt-5 text-sm text-marinho">
           Ainda não tem conta? <a href="/registar" className="font-semibold text-azul">Registar</a>
         </p>
-        <div className="mt-5 rounded-lg bg-[#fff7d6] p-4 text-xs text-[#5b4300]">
-          <p className="mb-1 font-bold">Contas de demonstração (DEMO)</p>
-          <p>cliente@demo.local / cliente123</p>
-          <p>profissional@demo.local / prof123</p>
-          <p>admin@demo.local / admin123</p>
-        </div>
       </Cartao>
     </PaginaPublica>
   );

@@ -88,9 +88,9 @@ export default function NovoPedido() {
     }
   };
 
-  const pagar = () => {
+  const pagar = async () => {
     if (!srv) return;
-    const r = confirmarReserva(
+    const r = await confirmarReserva(
       { servico: srv.slug, opcoes, data, hora, morada: morada.trim(), tipoImovel, area: Number(area), instrucoes: instrucoes.trim() },
       promo.trim(),
     );

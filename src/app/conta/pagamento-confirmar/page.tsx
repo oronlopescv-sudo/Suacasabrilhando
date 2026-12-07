@@ -29,7 +29,7 @@ export default function PagamentoConfirmar() {
         if (!res.ok) return setEstado({ fase: "erro", texto: dados.erro ?? "Não foi possível confirmar o pagamento." });
         if (!dados.paga) return setEstado({ fase: "erro", texto: "O pagamento ainda não foi concluído. Se foi cobrado, contacte-nos com a referência." });
         const m = dados.metadata as Record<string, string>;
-        const r = confirmarReserva(
+        const r = await confirmarReserva(
           {
             servico: m.servico,
             opcoes: m.opcoes ? m.opcoes.split(",").filter(Boolean) : [],
