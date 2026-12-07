@@ -66,6 +66,28 @@ export default function NovoPedido() {
     if (!e) setPasso((p) => Math.min(p + 1, 4));
   };
 
+  const [aPagarOnline, setAPagarOnline] = useState(false);
+
+  // Pagamento online: cria a sessão Stripe no servidor e redireciona o cliente para o checkout.
+  const pagarOnline = async () => {
+    if (!srv) return;
+    setAPagarOnline(true);
+    setErro("");
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ servico: srv.slug, opcoes, data, hora, morada: morada.trim(), tipoImovel, area: Number(area), instrucoes: instrucoes.trim(), promo: promo.trim() }),
+      });
+      const dados = await res.json();
+      if (!res.ok || !dados.url) throw new Error(dados.erro ?? "Não foi possível iniciar o pagamento.");
+      window.location.href = dados.url;
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível iniciar o pagamento.");
+      setAPagarOnline(false);
+    }
+  };
+
   const pagar = () => {
     if (!srv) return;
     const r = confirmarReserva(
@@ -83,7 +105,7 @@ export default function NovoPedido() {
         <ExigeSessao papel="cliente" voltar="/conta/novo-pedido" />
       ) : feito ? (
         <Cartao>
-          <Aviso tipo="sucesso">Pagamento de teste confirmado. A reserva <strong>{feito}</strong> foi criada e está por atribuir a uma profissional.</Aviso>
+          <Aviso tipo="sucesso">Pagamento confirmado. A reserva <strong>{feito}</strong> foi criada e está por atribuir a uma profissional.</Aviso>
           <div className="mt-4 flex gap-3">
             <Btn href={`/conta/pedidos?id=${feito}`}>Ver reserva</Btn>
             <Btn tipo="secundario" onClick={() => { setFeito(null); setPasso(0); setServico(""); setOpcoes([]); setMorada(""); setArea(""); setInstrucoes(""); setData(""); setHora(""); setPromo(""); }}>Novo pedido</Btn>
@@ -192,9 +214,10 @@ export default function NovoPedido() {
 
             {passo === 4 && calc && (
               <div className="space-y-4">
-                <Aviso>Pagamento em modo de teste: nenhum valor real é cobrado. Integração Stripe prevista na fase de pagamentos.</Aviso>
+                {q?.get("cancelado") && <Aviso tipo="info">Pagamento cancelado. Pode tentar novamente quando quiser.</Aviso>}
                 <p className="text-2xl font-extrabold text-marinho">{formatarEuros(calc.total)}</p>
-                <Btn onClick={pagar} className="w-full py-3">Pagar com cartão de teste</Btn>
+                <Btn onClick={pagarOnline} disabled={aPagarOnline} className="w-full py-3">{aPagarOnline ? "A abrir o pagamento…" : "Pagar online com cartão (Stripe)"}</Btn>
+                <Btn tipo="secundario" onClick={pagar} className="w-full py-3">Pagamento de teste (sem cobrança)</Btn>
               </div>
             )}
 

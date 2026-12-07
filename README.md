@@ -49,3 +49,21 @@ Os links para páginas que não existem (ex.: /servicos, /conta/novo-pedido) dã
 1. Completar o site público (secções abaixo do carrossel, rodapé).
 2. Adicionar fotografias reais.
 3. Ligar a Prisma + PostgreSQL e a autenticação (ver o prompt em `Sua_Casa_Brilhando_Fotos_e_Prompt.pdf`).
+
+## Pagamento online (Stripe Checkout)
+
+1. Crie uma conta em https://dashboard.stripe.com e, em modo de teste, copie a chave secreta (`sk_test_...`).
+2. Crie `.env.local` a partir de `.env.example` e preencha `STRIPE_SECRET_KEY` e `NEXT_PUBLIC_SITE_URL`.
+3. Reinicie o servidor (`npm run dev` ou `npm run build && npm start`).
+4. No passo "Pagamento" do novo pedido, o botão "Pagar online com cartão (Stripe)" cria a sessão no servidor
+   (`/api/stripe/checkout`), redireciona para o checkout e, ao regressar, confirma o pagamento
+   (`/api/stripe/sessao`) e cria a reserva.
+
+Cartão de teste do Stripe: `4242 4242 4242 4242`, qualquer data futura e qualquer CVC.
+
+Limitações conhecidas antes de produção:
+- A confirmação depende do regresso do cliente ao site. Para robustez, implemente um webhook
+  (`checkout.session.completed`) com verificação de assinatura.
+- O horário é verificado no navegador. Com base de dados, a ocupação deve ser verificada no servidor
+  antes de criar a sessão e de confirmar a reserva.
+- As reservas e os pagamentos continuam guardados no navegador até existir backend.

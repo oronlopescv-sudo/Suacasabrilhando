@@ -5,6 +5,8 @@
 // Todas as regras de negócio (preço, transições de estado, permissões) estão aqui
 // e devem ser repetidas no servidor quando existir backend.
 
+import { calcularPreco, SERVICOS_INICIAIS, PROMOS_INICIAIS } from "@/lib/catalogo";
+export { calcularPreco } from "@/lib/catalogo";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Role = "cliente" | "profissional" | "admin";
@@ -66,6 +68,7 @@ export type Reserva = {
   historico: Historico[];
   criadaEm: string;
   recusadasPor: string[];
+  stripeSessionId?: string;
 };
 
 export type Pagamento = {
@@ -77,6 +80,7 @@ export type Pagamento = {
   liquido: number;
   estado: "pago" | "reembolsado";
   data: string;
+  metodo?: "stripe" | "teste";
 };
 
 export type Promo = { codigo: string; percent: number; validade: string; ativo: boolean };
@@ -127,12 +131,7 @@ const SEED: Estado_ = {
     { email: "admin@demo.local", password: "admin123", nome: "Administração", telefone: "+351 900 000 003", role: "admin" },
   ],
   sessaoEmail: null,
-  servicos: [
-    { slug: "limpeza-domestica", nome: "Limpeza doméstica", sub: "Casas e apartamentos", categoria: "domestica", precoBase: 4500, duracaoH: 3, opcoes: [{ id: "frigorifico", nome: "Interior do frigorífico", preco: 1500 }, { id: "janelas", nome: "Janelas", preco: 2000 }], ativo: true },
-    { slug: "limpeza-escritorio", nome: "Limpeza de escritório", sub: "Escritórios e lojas", categoria: "empresarial", precoBase: 6000, duracaoH: 3, opcoes: [{ id: "copa", nome: "Copa e cozinha", preco: 1000 }], ativo: true },
-    { slug: "limpeza-profunda", nome: "Limpeza profunda", sub: "Após obras e mudanças", categoria: "profunda", precoBase: 9500, duracaoH: 6, opcoes: [{ id: "paredes", nome: "Lavagem de paredes", preco: 3000 }], ativo: true },
-    { slug: "alojamento-local", nome: "Preparação de alojamento local", sub: "Preparação de apartamentos", categoria: "alojamento", precoBase: 5500, duracaoH: 3, opcoes: [{ id: "roupa", nome: "Lavandaria de roupa de cama", preco: 2000 }], ativo: true },
-  ],
+  servicos: SERVICOS_INICIAIS,
   profissionais: [
     { id: "p1", nome: "Maria Santos", email: "profissional@demo.local", telefone: "+351 900 000 002", zona: "Praia", estado: "aprovada", avaliacao: 4.8 },
     { id: "p2", nome: "Ana Pereira", email: "ana@demo.local", telefone: "+351 900 000 004", zona: "Mindelo", estado: "em_analise", avaliacao: 0 },
@@ -161,7 +160,7 @@ const SEED: Estado_ = {
     },
   ],
   pagamentos: [],
-  promos: [{ codigo: "BEMVINDO10", percent: 10, validade: "2026-12-31", ativo: true }],
+  promos: PROMOS_INICIAIS,
   favoritos: [],
   comissaoPercent: 15,
   mensagens: [],
@@ -176,17 +175,6 @@ function agora() {
 
 function novoId(prefixo: string) {
   return `${prefixo}${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-}
-
-// Regra de preço (aplicada sempre sobre os dados guardados, nunca sobre valores enviados pelo ecrã).
-export function calcularPreco(servico: Servico, opcoesIds: string[], area: number, promoPercent = 0) {
-  const multiplicador = area <= 60 ? 1 : area <= 120 ? 1.3 : 1.6;
-  const opcoes = servico.opcoes.filter((o) => opcoesIds.includes(o.id));
-  const base = Math.round(servico.precoBase * multiplicador);
-  const extras = opcoes.reduce((s, o) => s + o.preco, 0);
-  const subtotal = base + extras;
-  const desconto = Math.round((subtotal * promoPercent) / 100);
-  return { total: subtotal - desconto, desconto, opcoes, multiplicador };
 }
 
 // Ocupação: uma reserva ativa bloqueia o mesmo dia e hora.
@@ -216,7 +204,7 @@ type Acoes = {
   logout: () => void;
   registar: (dados: { nome: string; email: string; telefone: string; password: string }) => { ok: true } | { ok: false; erro: string };
   atualizarPerfil: (nome: string, telefone: string) => void;
-  confirmarReserva: (dados: Omit<Reserva, "id" | "clienteEmail" | "precoCent" | "comissaoCent" | "profissionalId" | "estado" | "avaliacao" | "historico" | "criadaEm" | "recusadasPor">, promoCodigo: string) => { ok: true; id: string } | { ok: false; erro: string };
+  confirmarReserva: (dados: Omit<Reserva, "id" | "clienteEmail" | "precoCent" | "comissaoCent" | "profissionalId" | "estado" | "avaliacao" | "historico" | "criadaEm" | "recusadasPor" | "stripeSessionId">, promoCodigo: string, pagamentoRef?: string) => { ok: true; id: string } | { ok: false; erro: string };
   mudarEstado: (id: string, para: Estado, quem: string) => boolean;
   cancelarReserva: (id: string) => boolean;
   avaliar: (id: string, nota: number, comentario: string) => boolean;
@@ -299,8 +287,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           utilizadores: e.utilizadores.map((u) => (u.email === e.sessaoEmail ? { ...u, nome, telefone } : u)),
           profissionais: e.profissionais.map((p) => (p.email === e.sessaoEmail ? { ...p, nome, telefone } : p)),
         })),
-      confirmarReserva: (dados, promoCodigo) => {
+      confirmarReserva: (dados, promoCodigo, pagamentoRef) => {
         if (!sessao || sessao.role !== "cliente") return { ok: false, erro: "Inicie sessão como cliente para fazer um pedido." };
+        // Evita duplicar a reserva se a página de confirmação for recarregada.
+        const existente = pagamentoRef ? estado.reservas.find((r) => r.stripeSessionId === pagamentoRef) : undefined;
+        if (existente) return { ok: true, id: existente.id };
         const servico = estado.servicos.find((s) => s.slug === dados.servico && s.ativo);
         if (!servico) return { ok: false, erro: "Serviço indisponível." };
         if (horaOcupada(estado, dados.data, dados.hora)) return { ok: false, erro: "Este horário já não está disponível. Escolha outro." };
@@ -313,6 +304,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const reserva: Reserva = {
           ...dados,
           id,
+          stripeSessionId: pagamentoRef,
           clienteEmail: sessao.email,
           precoCent: calc.total,
           comissaoCent: comissao,
@@ -335,6 +327,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           liquido: calc.total - comissao - taxas,
           estado: "pago",
           data: agora(),
+          metodo: pagamentoRef ? "stripe" : "teste",
         };
         atualizar((e) => notificar({ ...e, reservas: [reserva, ...e.reservas], pagamentos: [pagamento, ...e.pagamentos] }, `Nova reserva ${id} (${servico.nome})`));
         return { ok: true, id };
