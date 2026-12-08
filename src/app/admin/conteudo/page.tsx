@@ -13,6 +13,7 @@ const IMAGENS = [
   "/imagens/hero-mulher-limpeza-mockup.jpg",
   "/imagens/pedido-miniatura-1-mockup.jpg",
   "/imagens/pedido-miniatura-2-mockup.jpg",
+  "/imagens/equipa-limpeza-mockup.jpg",
   "/imagens/servico-miniatura-1-mockup.jpg",
 ];
 

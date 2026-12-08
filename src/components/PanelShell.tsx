@@ -60,7 +60,7 @@ export default function PanelShell({
   children: ReactNode;
 }) {
   const t = temas[tema];
-  const { pronto, sessao, logout, estado } = useStore();
+  const { pronto, sessao, logout, estado, marcarNotificacoesLidas } = useStore();
   const router = useRouter();
   const [aberto, setAberto] = useState<"sino" | "menu" | null>(null);
 
@@ -122,7 +122,7 @@ export default function PanelShell({
               className="relative rounded-lg p-1.5 hover:bg-white"
             >
               <Icone nome="sino" size={22} />
-              {estado.notificacoes.length > 0 && <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-[#e11d48]" aria-hidden="true" />}
+              {estado.notificacoesNovas > 0 && <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-[#e11d48]" aria-hidden="true" />}
             </button>
             <button
               type="button"
@@ -136,13 +136,23 @@ export default function PanelShell({
 
             {aberto === "sino" && (
               <div className="absolute right-0 top-11 z-20 w-80 rounded-xl bg-white p-3 text-sm shadow-lg ring-1 ring-[#e3ecf7]">
-                <p className="mb-2 font-bold text-marinho">Notificações</p>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="font-bold text-marinho">Notificações</p>
+                  {estado.notificacoesNovas > 0 && (
+                    <button type="button" onClick={() => { void marcarNotificacoesLidas(); }} className="text-xs font-semibold text-azul hover:underline">
+                      Marcar todas como lidas
+                    </button>
+                  )}
+                </div>
                 {estado.notificacoes.length === 0 ? (
                   <p className="text-[#5b6b7d]">Sem notificações.</p>
                 ) : (
                   <ul className="max-h-72 space-y-2 overflow-y-auto">
-                    {estado.notificacoes.slice(0, 8).map((n, i) => (
-                      <li key={i} className="border-b border-[#f0f5fb] pb-2 text-[#1d2b3a]">{n}</li>
+                    {estado.notificacoes.slice(0, 10).map((n) => (
+                      <li key={n.id} className={`border-b border-[#f0f5fb] pb-2 text-[#1d2b3a] ${n.lida ? "opacity-60" : "font-medium"}`}>
+                        {n.texto}
+                        <p className="mt-0.5 text-[10px] text-[#5b6b7d]">{new Date(n.quando).toLocaleString("pt-PT")}</p>
+                      </li>
                     ))}
                   </ul>
                 )}

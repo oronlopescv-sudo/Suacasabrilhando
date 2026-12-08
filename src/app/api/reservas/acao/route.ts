@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { lerSessao } from "@/lib/sessao";
-import { pode, type Estado } from "@/lib/store";
-import { reservaPorRef, mudarEstado, avaliar, recusar, historicoDe, db } from "@/lib/db";
+import { pode, ESTADO_LABEL, type Estado } from "@/lib/estados";
+import { reservaPorRef, mudarEstado, avaliar, recusar, historicoDe, db, notificarPara, notificarAdministracao } from "@/lib/db";
 
 function erro(m: string, estado = 400) { return NextResponse.json({ erro: m }, { status: estado }); }
 
@@ -25,6 +25,14 @@ export async function POST(req: Request) {
     if (sess.papel === "profissional" && (!(r.profissionalId === sess.workerId) || para !== "em_execucao" && para !== "concluido")) return erro("O profissional responsável só evolui as suas reservas atribuídas.", 403);
     const ok = await mudarEstado(ref, de, para, sess.email);
     if (!ok) return erro("A reserva já mudou de estado — atualiza e tenta de novo.", 409);
+    // Avisos: o cliente fica a saber cada passo do seu pedido; a administração sabe de cancelamentos.
+    if (sess.papel === "profissional") {
+      if (para === "em_execucao") await notificarPara(r.clienteEmail, `${r.servicoNome} (${ref}) começou — a profissional já está a trabalhar.`);
+      if (para === "concluido") await notificarPara(r.clienteEmail, `${r.servicoNome} (${ref}) concluído. Pode deixar a sua avaliação.`);
+      if (para === "cancelado") await notificarAdministracao(sess.email, `Reserva ${ref} cancelada pela profissional.`);
+    }
+    if (sess.papel === "admin") await notificarPara(r.clienteEmail, `Reserva ${ref}: ${ESTADO_LABEL[para as Estado] ?? para}`);
+    if (sess.papel === "cliente") await notificarAdministracao(sess.email, `Reserva ${ref} cancelada pelo cliente.`);
     return NextResponse.json({ ok: true, estado: para });
   }
   if (acao === "aceitar") {
@@ -33,6 +41,7 @@ export async function POST(req: Request) {
     const ok = await mudarEstado(ref, "por_atribuir", "aceite", sess.email);
     if (!ok) return erro("Reserva alterada entretanto.", 409);
     await historicoDe(ref);
+    await notificarPara(r.clienteEmail, `${r.servicoNome} (${ref}) aceite pela profissional.`);
     return NextResponse.json({ ok: true, estado: "aceite" });
   }
   if (acao === "recusar") {
@@ -45,6 +54,7 @@ export async function POST(req: Request) {
     if (r.estado !== "aceite") return erro("Só reservas aceites podem ser libertadas.", 409);
     await mudarEstado(ref, "aceite", "por_atribuir", sess.email, "Libertada pela profissional");
     await recusar(ref, sess.workerId ?? "");
+    await notificarAdministracao(sess.email, `Reserva ${ref} libertada pela profissional — voltou a por atribuir.`);
     return NextResponse.json({ ok: true });
   }
   if (acao === "atribuir") {
@@ -54,6 +64,7 @@ export async function POST(req: Request) {
     const de = r.estado;
     const ok = await mudarEstado(ref, de, de === "por_atribuir" ? "aceite" : de, "administração", "Atribuída por " + sess.email);
     if (!ok) return erro("Reserva alterada entretanto.", 409);
+    await notificarPara(r.clienteEmail, `${r.servicoNome} (${ref}) tem profissional atribuída.`);
     return NextResponse.json({ ok: true });
   }
   if (acao === "avaliar") {

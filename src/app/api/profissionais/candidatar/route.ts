@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { clientIp, limiteTentativas, definirSessao } from "@/lib/sessao";
-import { utilizadorPorEmail, criarUtilizador, db } from "@/lib/db";
+import { utilizadorPorEmail, criarUtilizador, db, notificarAdministracao } from "@/lib/db";
 
 function erro(m: string, estado = 400) { return NextResponse.json({ erro: m }, { status: estado }); }
 
@@ -42,5 +42,6 @@ export async function POST(req: Request) {
   );
   if (!ficha.rows[0]) return erro("Não foi possível criar a candidatura. Tenta outra vez.", 503);
   await definirSessao({ id, nome, email, papel: "profissional" });
+  await notificarAdministracao(email, `Nova candidatura de profissional: ${nome} (zona: ${zona.slice(0, 40)})`);
   return NextResponse.json({ ok: true, papel: "profissional", nome, workerId: String(ficha.rows[0].id) });
 }

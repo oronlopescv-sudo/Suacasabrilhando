@@ -26,10 +26,6 @@ function normalizarConteudo(v: unknown): ConteudoSite {
 }
 
 export type Role = "cliente" | "profissional" | "admin";
-export type Estado =
-  | "pendente_pagamento" | "por_atribuir" | "aceite" | "confirmado" | "em_execucao"
-  | "concluido" | "cancelado" | "recusado" | "em_disputa";
-export type EstadoProfissional = "em_analise" | "aprovada" | "suspensa" | "recusada";
 export type Opcao = { id: string; nome: string; preco: number };
 export type Servico = { slug: string; nome: string; sub: string; categoria: string; precoBase: number; duracaoH: number; opcoes: Opcao[]; ativo: boolean };
 export type Profissional = { id: string; nome: string; email: string; telefone: string; zona: string; apresentacao: string; estado: EstadoProfissional; avaliacao: number };
@@ -47,6 +43,8 @@ export type Utilizador = { email: string; password: string; nome: string; telefo
 export type Comentario = { id: string; autor: string; texto: string; quando: string };
 export type ItemGaleria = { id: string; titulo: string; legenda: string; imagem: string; comentarios: Comentario[] };
 export type Mensagem = { id: string; de: Role; para: Role; texto: string; quando: string };
+export type Notificacao = { id: string; texto: string; lida: boolean; quando: string };
+export type Morada = { id: string; titulo: string; morada: string; tipoImovel: string; area: number | null; instrucoes: string };
 
 export type Estado_ = {
   utilizadores: Utilizador[];
@@ -59,35 +57,25 @@ export type Estado_ = {
   favoritos: string[];
   comissaoPercent: number;
   mensagens: Mensagem[];
-  notificacoes: string[];
+  notificacoes: Notificacao[];
+  notificacoesNovas: number;
+  moradas: Morada[];
   galeria: ItemGaleria[];
   conteudo: ConteudoSite;
 };
 
 const VAZIO: Estado_ = {
   utilizadores: [], sessaoEmail: null, servicos: [], profissionais: [], reservas: [],
-  pagamentos: [], promos: [], favoritos: [], comissaoPercent: 15, mensagens: [], notificacoes: [], galeria: [],
+  pagamentos: [], promos: [], favoritos: [], comissaoPercent: 15, mensagens: [], notificacoes: [], notificacoesNovas: 0, moradas: [], galeria: [],
   conteudo: CONTEUDO_PADRAO,
 };
 
-export const ESTADO_LABEL: Record<Estado, string> = {
-  pendente_pagamento: "Pagamento pendente",
-  por_atribuir: "Por atribuir",
-  aceite: "Aceite",
-  confirmado: "Confirmado",
-  em_execucao: "Em execução",
-  concluido: "Concluído",
-  cancelado: "Cancelado",
-  recusado: "Recusado",
-  em_disputa: "Em disputa",
-};
-
-export const PROF_ESTADO_LABEL: Record<EstadoProfissional, string> = {
-  em_analise: "Em análise",
-  aprovada: "Aprovada",
-  suspensa: "Suspensa",
-  recusada: "Recusada",
-};
+// Máquina de estados vive em lib/estados (módulo neutro): as rotas de servidor
+// importam daí; os componentes do cliente usam via re-export.
+import type { Estado, EstadoProfissional } from "@/lib/estados";
+import { pode, ESTADO_LABEL, PROF_ESTADO_LABEL } from "@/lib/estados";
+export type { Estado, EstadoProfissional } from "@/lib/estados";
+export { pode, ESTADO_LABEL, PROF_ESTADO_LABEL } from "@/lib/estados";
 
 export const HORAS = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"];
 
@@ -97,18 +85,6 @@ function novoId(prefixo: string) { return `${prefixo}${Math.random().toString(36
 const ESTADOS_ATIVOS: Estado[] = ["pendente_pagamento", "por_atribuir", "aceite", "confirmado", "em_execucao"];
 export function horaOcupada(estado: Estado_, data: string, hora: string) {
   return estado.reservas.some((r) => r.data === data && r.hora === hora && ESTADOS_ATIVOS.includes(r.estado));
-}
-
-export function pode(estadoAtual: Estado, para: Estado) {
-  const mapa: Partial<Record<Estado, Estado[]>> = {
-    pendente_pagamento: ["por_atribuir", "cancelado"],
-    por_atribuir: ["aceite", "cancelado"],
-    aceite: ["confirmado", "por_atribuir", "cancelado", "em_disputa"],
-    confirmado: ["em_execucao", "cancelado", "em_disputa"],
-    em_execucao: ["concluido", "em_disputa"],
-    em_disputa: ["concluido", "cancelado"],
-  };
-  return mapa[estadoAtual]?.includes(para) ?? false;
 }
 
 type Acoes = {
@@ -140,6 +116,9 @@ type Acoes = {
   notificar: (texto: string) => void;
   comentarGaleria: (itemId: string, texto: string) => Promise<boolean>;
   removerComentario: (itemId: string, comentarioId: string) => Promise<void>;
+  guardarMorada: (dados: { titulo: string; morada: string; tipoImovel?: string; area?: number | null; instrucoes?: string }) => Promise<boolean>;
+  apagarMorada: (id: string) => Promise<void>;
+  marcarNotificacoesLidas: () => Promise<void>;
   guardarConteudo: (conteudo: ConteudoSite) => Promise<boolean>;
   candidatarProfissional: (dados: { nome: string; email: string; telefone: string; password: string; zona: string; apresentacao: string }) => Promise<{ ok: true } | { ok: false; erro: string }>;
 };
@@ -180,7 +159,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const sessao = useMemo(() => estado.utilizadores.find((u) => u.email === estado.sessaoEmail) ?? null, [estado]);
 
   const acoes: Acoes = useMemo(() => {
-    const notificar = (e: Estado_, texto: string) => ({ ...e, notificacoes: [`${new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })} · ${texto}`, ...e.notificacoes].slice(0, 20) });
+    const notificar = (e: Estado_, texto: string) => ({ ...e, notificacoes: [{ id: "local" + agora(), texto: `${new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })} · ${texto}`, lida: false, quando: agora() }, ...e.notificacoes].slice(0, 25) });
 
     return {
       pronto,
@@ -412,10 +391,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await post("/api/galeria", { acao: "apagar", itemId, comentarioId });
         atualizar((e) => ({ ...e, galeria: e.galeria.map((g) => (g.id === itemId ? { ...g, comentarios: g.comentarios.filter((c) => c.id !== comentarioId) } : g)) }));
       },
+      guardarMorada: async (dados) => {
+        const resp = await post("/api/moradas", dados);
+        if (!resp.ok) { atualizar((e) => notificar(e, String(resp.dados.erro ?? "A morada não ficou guardada."))); return false; }
+        const id = String(resp.dados.id ?? "");
+        atualizar((e) => ({ ...e, moradas: [{ id, titulo: dados.titulo, morada: dados.morada, tipoImovel: dados.tipoImovel ?? "", area: dados.area ?? null, instrucoes: dados.instrucoes ?? "" }, ...e.moradas] }));
+        return true;
+      },
+      apagarMorada: async (id) => {
+        const res = await fetch("/api/moradas", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+        const d = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+        if (!res.ok) { atualizar((e) => notificar(e, String(d.erro ?? "Não foi possível remover a morada."))); return; }
+        atualizar((e) => ({ ...e, moradas: e.moradas.filter((m) => m.id !== id) }));
+      },
+      marcarNotificacoesLidas: async () => {
+        const resp = await fetch("/api/notificacoes", { method: "POST" });
+        const d = await resp.json().catch(() => null);
+        if (resp.ok && d) atualizar((e) => ({ ...e, notificacoes: d.notificacoes ?? e.notificacoes, notificacoesNovas: 0 }));
+      },
       guardarConteudo: async (conteudo) => {
         const resp = await post("/api/conteudo", conteudo as unknown as Record<string, unknown>);
         if (!resp.ok) { atualizar((e) => notificar(e, String(resp.dados.erro ?? "Não foi possível guardar o conteúdo."))); return false; }
-        atualizar((e) => ({ ...e, conteudo: normalizarConteudo(resp.dados.conteudo), notificacoes: [`Conteúdo do sítio guardado`, ...e.notificacoes] }));
+        atualizar((e) => ({ ...e, conteudo: normalizarConteudo(resp.dados.conteudo), notificacoes: [{ id: "local" + agora(), texto: "Conteúdo do sítio guardado", lida: false, quando: agora() }, ...e.notificacoes] }));
         return true;
       },
       candidatarProfissional: async (dados) => {

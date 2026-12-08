@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { lerSessao } from "@/lib/sessao";
 import { calcularPreco } from "@/lib/catalogo";
-import { criarReserva, promos, servicos as servicosDb, db } from "@/lib/db";
+import { criarReserva, promos, servicos as servicosDb, db, notificarAdministracao } from "@/lib/db";
 
 const HORAS = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"];
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -55,5 +55,8 @@ export async function POST(req: Request) {
     estado: "pendente_pagamento",
     stripeSessionId: null,
   });
+  // A administração fica a saber que há um pedido novo (pagamento ainda pendente
+  // a esta altura quando vem por checkout; a página de retorno é quem muda o estado).
+  await notificarAdministracao(sess.email, `Nova reserva ${r.ref} — ${servico.nome} em ${data} às ${hora}`);
   return NextResponse.json({ ok: true, ref: r.ref, ligado: r.ligado, preco: calc.total });
 }

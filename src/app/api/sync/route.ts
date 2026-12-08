@@ -2,7 +2,7 @@ import { connection } from 'next/server';
 import { NextResponse } from "next/server";
 import { lerSessao } from "@/lib/sessao";
 import { servicos, promos, comissao, reservasDoCliente, reservasTodas, reservasDeProfissional,
-  profissionais, pagamentos, favoritosDe, mensagens, galeria, utilizadorPorEmail, db, conteudoDoSite } from "@/lib/db";
+  profissionais, pagamentos, favoritosDe, mensagens, galeria, utilizadorPorEmail, db, conteudoDoSite, moradasDe, notificacoesDe } from "@/lib/db";
 
 function erro(m: string, estado = 503) { return NextResponse.json({ erro: m }, { status: estado }); }
 
@@ -31,34 +31,37 @@ export async function GET() {
     promos: promosLista,
     comissaoPercent: pct,
     galeria: galeriaItens,
-    mensagens: msgs,
+    mensagens: msgs.map((m) => ({ id: m.id, de: m.de_papel, para: m.para_papel, texto: m.texto, quando: m.criada_em })),
     conteudo: (conteudo && typeof conteudo === 'object') ? conteudo : null,
     ligado: true,
   };
   if (!sess) {
-    return NextResponse.json({ ...base, utilizadores: [], sessaoEmail: null, reservas: [], pagamentos: [], favoritos: [], notificacoes: [] });
+    return NextResponse.json({ ...base, utilizadores: [], sessaoEmail: null, reservas: [], pagamentos: [], favoritos: [], moradas: [], notificacoes: [], notificacoesNovas: 0 });
   }
   const eu = await utilizadorPorEmail(sess.email);
   const utilizadores = [{ email: sess.email, password: "", nome: sess.nome, telefone: sess.telefone, role: sess.papel as never, workerId: eu?.worker_id != null ? String(eu.worker_id) : undefined }];
   if (sess.papel === "admin") {
     const r = await reservasTodas();
     const pagos = await pagamentos();
-    return NextResponse.json({ ...base, utilizadores, sessaoEmail: sess.email, reservas: r.map(acompanha), pagamentos: pagos.map(mapaPagamento), favoritos: await favoritosDe(sess.email), notificacoes: [] });
+    const nots = await notificacoesDe(sess.email);
+    return NextResponse.json({ ...base, utilizadores, sessaoEmail: sess.email, reservas: r.map(acompanha), pagamentos: pagos.map(mapaPagamento), favoritos: await favoritosDe(sess.email), moradas: [], notificacoes: nots, notificacoesNovas: nots.filter((n) => !n.lida).length });
   }
   if (sess.papel === "profissional") {
     const wid = eu?.worker_id != null ? String(eu.worker_id) : null;
     const r = wid ? await reservasDeProfissional(wid) : [];
     // + disponiveis por atribuir (para o painel do profissional)
     const r2 = await reservasTodas(300);
-    return NextResponse.json({ ...base, utilizadores, sessaoEmail: sess.email, reservas: [...r.map(acompanha), ...r2.filter((x) => x.estado === "por_atribuir").map(acompanha)].filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i), pagamentos: [], favoritos: await favoritosDe(sess.email), notificacoes: [] });
+    const nots = await notificacoesDe(sess.email);
+    return NextResponse.json({ ...base, utilizadores, sessaoEmail: sess.email, reservas: [...r.map(acompanha), ...r2.filter((x) => x.estado === "por_atribuir").map(acompanha)].filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i), pagamentos: [], favoritos: await favoritosDe(sess.email), moradas: [], notificacoes: nots, notificacoesNovas: nots.filter((n) => !n.lida).length });
   }
   const r = await reservasDoCliente(sess.email);
   const pagos = await pagamentos();
-  return NextResponse.json({ ...base, utilizadores, sessaoEmail: sess.email, reservas: r.map(acompanha), pagamentos: pagos.filter((p) => r.some((x) => x.id === p.reserva_id)).map(mapaPagamento), favoritos: await favoritosDe(sess.email), notificacoes: [] });
+  const nots = await notificacoesDe(sess.email);
+  return NextResponse.json({ ...base, utilizadores, sessaoEmail: sess.email, reservas: r.map(acompanha), pagamentos: pagos.filter((p) => r.some((x) => x.id === p.reserva_id)).map(mapaPagamento), favoritos: await favoritosDe(sess.email), moradas: await moradasDe(sess.email), notificacoes: nots, notificacoesNovas: nots.filter((n) => !n.lida).length });
 }
 
 function semDados() {
-  return { utilizadores: [], servicos: [], profissionais: [], reservas: [], pagamentos: [], promos: [], favoritos: [], comissaoPercent: 15, mensagens: [], notificacoes: [], galeria: [], conteudo: null };
+  return { utilizadores: [], servicos: [], profissionais: [], reservas: [], pagamentos: [], promos: [], favoritos: [], comissaoPercent: 15, mensagens: [], notificacoes: [], galeria: [], conteudo: null, moradas: [], notificacoesNovas: 0 };
 }
 
 function acompanha(x: { id: string } & Record<string, unknown>) {

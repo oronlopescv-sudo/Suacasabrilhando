@@ -1,7 +1,7 @@
 {
  "projeto": "SUA CASA BRILHANDO (suacasabrilhando) — marketplace de limpezas, Mindelo/São Vicente",
  "repo": "oronlopescv-sudo/Suacasabrilhando (público, main)",
- "atualizado": "2026-12-08 (lote fase 2: conteúdo editável + candidatura de profissional)",
+ "atualizado": "2026-12-08 (lote fase 2b: moradas guardadas + notificações no servidor + mensagens nos painéis + fotos do mockup respeitadas)",
  "stack": {
   "next": "16.5.1",
   "react": "19.3.1",
@@ -27,13 +27,19 @@
   "Painel profissional: disponíveis, os meus, aceitar/recusar/libertar/iniciar/concluir",
   "Dockerfile + scripts/prepare-db.mjs (esquema + sementes de conteúdo idempotentes)",
   "Deploy: app 'suacasabrilhando' no OrsonPainel (porta pública) + BD postgres 'suacasabrilhando-dados'",
-  "Build TSC limpo, zero menções a demo no código"
+  "Build TSC limpo, zero menções a demo no código",
+  "Moradas guardadas do cliente (/conta/moradas: guardar/remover, 10 máx.) e o wizard de pedido aproveita-as no passo Morada",
+  "Notificações no servidor (sino dos 3 painéis): pedido novo, atribuição, início, conclusão, recusa da candidatura, cancelamentos; marcar lidas",
+  "Mensagens nos três painéis (/conta/mensagens, /profissional/mensagens, /admin/mensagens) — clientes conversam com a administração, admin responde a clientes ou profissionais",
+  "Fotos do mockup respeitadas: escovas de dentes fora (slide «Limpeza profunda» e galeria), «Alojamento local» com quarto pronto a hóspede, galeria com cozinha/janelas/escritório reais, 0 miniaturas pixeladas"
  ],
  "falta": [
   "Dono: STRIPE sk_test_… (e webhook com segredo) para pagamentos online",
   "Dono: contactos reais — AGORA editáveis em /admin/conteudo no painel (email, telefone, morada)",
-  "Fase 2 em seguida: uploads de documentos das profissionais (balde privado), moradas guardadas do cliente, notificações no servidor (sino), recuperação de palavra-passe (precisa Resend)",
-  "Fase 3+: webhooks Stripe idempotentes, relatórios com filtros por data, domínio próprio + SSL (dono decide o nome)"
+  "Fase 2 em seguida: uploads de documentos das profissionais (balde privado), recuperação de palavra-passe (precisa Resend)",
+  "Dashboards dos painéis conformes ao mockup (desenho/estrutura: saudação, cartões coloridos de KPI, lista de reservas recentes, evolução de pedidos no admin)",
+  "Módulos do PDF ainda sem página: Reclamações, Utilizadores/permissões por função, audit_logs",
+  "Fase 3+: webhooks Stripe idempotentes, relatórios com filtros por data + export CSV, domínio próprio + SSL (dono decide o nome)"
  ],
  "fichas": {
   "app": "op-suacasabrilhando (OrsonPainel neste VM)",
@@ -64,6 +70,15 @@
    "editor /admin/conteudo: altera FAQ → home mostra → repõe → home volta ao original",
    "candidatura /tornar-se-profissional → conta em análise → admin aprova",
    "390px sem derrame em /admin/conteudo, /admin/profissionais, /tornar-se-profissional, /profissional/perfil"
+  ],
+  "lote3": [
+   "fotos novas 200 com tamanho mínimo e os dois ficheiros pixel mortos 404",
+   "morada guardada no /conta/moradas → aparece e o wizard o usa nos campos",
+   "pedido criado → sino do admin acende, mostra texto, «marcar todas» apaga o ponto",
+   "admin muda estado → cliente fica a saber no sino (via /api/sync)",
+   "mensagens cliente → admin e admin → cliente nas páginas de mensagens",
+   "390px sem derrame em /, /galeria, /conta/moradas, /conta/mensagens, /conta/novo-pedido, /admin/mensagens",
+   "corrigido em código: pode() importado do cliente pelo servidor (500 em /api/reservas/acao) e mensagens em bruto no /api/sync (chat não mostrava nada)"
   ]
  }
 }

@@ -378,6 +378,69 @@ export async function reservaPorPagamento(sessionId: string) {
   return r.rows[0] ?? null;
 }
 
+/* ── moradas guardadas do cliente ──────────────────────────────────────────── */
+
+export async function moradasDe(email: string): Promise<{ id: string; titulo: string; morada: string; tipoImovel: string; area: number | null; instrucoes: string }[]> {
+  const p = db();
+  if (!p) return [];
+  const r = await p.query('SELECT id, titulo, morada, tipo_imovel, area, instrucoes FROM addresses WHERE email = $1 ORDER BY id DESC', [email.toLowerCase()]);
+  return r.rows.map((x) => ({ id: String(x.id), titulo: String(x.titulo), morada: String(x.morada), tipoImovel: String(x.tipo_imovel ?? ''), area: x.area == null ? null : Number(x.area), instrucoes: String(x.instrucoes ?? '') }));
+}
+
+export async function criarMorada(email: string, dados: { titulo: string; morada: string; tipoImovel?: string; area?: number | null; instrucoes?: string }): Promise<string | null> {
+  const p = db();
+  if (!p) return null;
+  const r = await p.query(
+    'INSERT INTO addresses (email, titulo, morada, tipo_imovel, area, instrucoes) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id',
+    [email.toLowerCase(), dados.titulo.trim().slice(0, 60), dados.morada.trim().slice(0, 300), (dados.tipoImovel || '').slice(0, 40), dados.area == null ? null : Math.round(dados.area), (dados.instrucoes || '').slice(0, 600)],
+  );
+  return r.rows[0] ? String(r.rows[0].id) : null;
+}
+
+export async function apagarMorada(email: string, id: string): Promise<boolean> {
+  const p = db();
+  if (!p) return false;
+  const r = await p.query('DELETE FROM addresses WHERE email = $1 AND id = $2', [email.toLowerCase(), id]);
+  return !!(r.rowCount);
+}
+
+/* ── notificações (sino dos painéis) ───────────────────────────────────────── */
+
+async function emailsDaAdministracao(): Promise<string[]> {
+  const p = db();
+  if (!p) return [];
+  const r = await p.query("SELECT email FROM users WHERE papel = 'admin'");
+  return r.rows.map((x) => String(x.email));
+}
+
+export async function notificarPara(email: string, texto: string) {
+  const p = db();
+  if (!p) return;
+  await p.query('INSERT INTO notifications (para_email, texto, lida) VALUES ($1,$2,false)', [email.toLowerCase(), texto.trim().slice(0, 300)]);
+}
+
+export async function notificarAdministracao(emailRemetente: string, texto: string) {
+  const p = db();
+  if (!p) return;
+  for (const e of await emailsDaAdministracao()) {
+    if (e.toLowerCase() === emailRemetente.toLowerCase()) continue;
+    await notificarPara(e, texto);
+  }
+}
+
+export async function notificacoesDe(email: string): Promise<{ id: string; texto: string; lida: boolean; quando: string }[]> {
+  const p = db();
+  if (!p) return [];
+  const r = await p.query('SELECT id, texto, lida, criada_em FROM notifications WHERE para_email = $1 ORDER BY criada_em DESC LIMIT 25', [email.toLowerCase()]);
+  return r.rows.map((x) => ({ id: String(x.id), texto: String(x.texto), lida: Boolean(x.lida), quando: new Date(x.criada_em).toISOString() }));
+}
+
+export async function marcarNotificacoesLidas(email: string) {
+  const p = db();
+  if (!p) return;
+  await p.query('UPDATE notifications SET lida = true WHERE para_email = $1 AND lida = false', [email.toLowerCase()]);
+}
+
 export async function fecharPagamento(sessionId: string) {
   const p = db();
   if (!p) return null;

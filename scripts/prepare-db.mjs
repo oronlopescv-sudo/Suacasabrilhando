@@ -126,6 +126,23 @@ try {
       texto VARCHAR(500) NOT NULL,
       criada_em TIMESTAMPTZ DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS addresses (
+      id SERIAL PRIMARY KEY,
+      email VARCHAR(160) NOT NULL,
+      titulo VARCHAR(60) NOT NULL,
+      morada VARCHAR(300) NOT NULL,
+      tipo_imovel VARCHAR(40) DEFAULT '',
+      area INTEGER,
+      instrucoes VARCHAR(600) DEFAULT '',
+      criada_em TIMESTAMPTZ DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS notifications (
+      id SERIAL PRIMARY KEY,
+      para_email VARCHAR(160) NOT NULL,
+      texto VARCHAR(300) NOT NULL,
+      lida BOOLEAN NOT NULL DEFAULT false,
+      criada_em TIMESTAMPTZ DEFAULT NOW()
+    );
   `);
 
   // coluna email nas profissionais (para o painel e sincronização) — idempotente
@@ -184,15 +201,20 @@ try {
 
   const galeria = [
     ["g1", "Sala de estar", "Limpeza completa de sala com acabamento em madeira.", "/imagens/banner-sala-cliente-mockup.jpg"],
-    ["g2", "Equipa em ação", "Profissionais com material próprio e ecológico.", "/imagens/hero-mulher-limpeza-mockup.jpg"],
+    ["g2", "Profissional em ação", "Luvas e material de uso profissional em cada serviço.", "/imagens/equipa-limpeza-mockup.jpg"],
     ["g3", "Material de limpeza", "Produtos e equipamento preparados para cada serviço.", "/imagens/banner-material-limpeza-mockup.jpg"],
-    ["g4", "Cozinha após a limpeza", "Interior de frigorífico e bancadas.", "/imagens/pedido-miniatura-1-mockup.jpg"],
+    ["g4", "Cozinha após a limpeza", "Bancadas, fogão e louça impecáveis.", "/imagens/pedido-miniatura-1-mockup.jpg"],
     ["g5", "Janelas brilhantes", "Limpeza de janelas e caixilharias.", "/imagens/pedido-miniatura-2-mockup.jpg"],
     ["g6", "Escritório", "Limpeza empresarial fora do horário de trabalho.", "/imagens/servico-miniatura-1-mockup.jpg"],
   ];
   for (const [i, item] of galeria.entries()) {
     await c.query("INSERT INTO galeria (id, titulo, legenda, imagem, ordem) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING", [...item, i]);
   }
+
+  // Fotos antigas substituídas por novas (mesmos temas): corrige só as linhas que
+  // ainda têm os valores originais, sem mexer no que a administração já editou.
+  await c.query("UPDATE galeria SET titulo = $1, legenda = $2, imagem = $3 WHERE id = 'g2' AND titulo = 'Equipa em ação' AND imagem = '/imagens/hero-mulher-limpeza-mockup.jpg'", ["Profissional em ação", "Luvas e material de uso profissional em cada serviço.", "/imagens/equipa-limpeza-mockup.jpg"]);
+  await c.query("UPDATE galeria SET legenda = $1 WHERE id = 'g4' AND legenda = 'Interior de frigorífico e bancadas.'", ["Bancadas, fogão e louça impecáveis."]);
 
   // Primeira conta de administração (só se ainda não houver admins)
   const adm = await c.query("SELECT COUNT(*) n FROM users WHERE papel = 'admin'");

@@ -26,9 +26,9 @@ export const GALERIA_INICIAL: ItemGaleria[] = [
   { id: "g1", titulo: "Sala de estar", legenda: "Limpeza completa de sala com acabamento em madeira.", imagem: "/imagens/banner-sala-cliente-mockup.jpg", comentarios: [
     { id: "c1", autor: "Ana Pereira", texto: "Ficou impecável, obrigada!", quando: "2026-11-20T10:00:00.000Z" },
   ] },
-  { id: "g2", titulo: "Equipa em ação", legenda: "Profissionais com material próprio e ecológico.", imagem: "/imagens/hero-mulher-limpeza-mockup.jpg", comentarios: [] },
+  { id: "g2", titulo: "Profissional em ação", legenda: "Luvas e material de uso profissional em cada serviço.", imagem: "/imagens/equipa-limpeza-mockup.jpg", comentarios: [] },
   { id: "g3", titulo: "Material de limpeza", legenda: "Produtos e equipamento preparados para cada serviço.", imagem: "/imagens/banner-material-limpeza-mockup.jpg", comentarios: [] },
-  { id: "g4", titulo: "Cozinha após a limpeza", legenda: "Interior de frigorífico e bancadas.", imagem: "/imagens/pedido-miniatura-1-mockup.jpg", comentarios: [
+  { id: "g4", titulo: "Cozinha após a limpeza", legenda: "Bancadas, fogão e louça impecáveis.", imagem: "/imagens/pedido-miniatura-1-mockup.jpg", comentarios: [
     { id: "c2", autor: "Orson Lopes", texto: "Muito bom serviço, recomendo.", quando: "2026-11-28T15:30:00.000Z" },
   ] },
   { id: "g5", titulo: "Janelas brilhantes", legenda: "Limpeza de janelas e caixilharias.", imagem: "/imagens/pedido-miniatura-2-mockup.jpg", comentarios: [] },

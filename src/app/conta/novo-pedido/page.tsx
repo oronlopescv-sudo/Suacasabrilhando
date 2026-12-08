@@ -148,6 +148,30 @@ export default function NovoPedido() {
 
             {passo === 1 && (
               <div className="grid gap-4 sm:grid-cols-2">
+                {estado.moradas.length > 0 && (
+                  <div className="sm:col-span-2">
+                    <Campo rotulo="Usar uma morada guardada" ajuda="Guardadas em Meu painel → Moradas">
+                      <select
+                        className={inputClasse}
+                        value=""
+                        onChange={(e) => {
+                          const m = estado.moradas.find((x) => x.id === e.target.value);
+                          if (!m) return;
+                          setMorada(m.morada);
+                          setInstrucoes(m.instrucoes);
+                          setArea(m.area ? String(m.area) : "");
+                          const paraTipo: Record<string, string> = { apartamento: "Apartamento", casa: "Moradia", escritorio: "Escritório", loja: "Loja" };
+                          setTipoImovel(paraTipo[m.tipoImovel] ?? TIPOS[0]);
+                        }}
+                      >
+                        <option value="">— Escolher morada guardada —</option>
+                        {estado.moradas.map((m) => (
+                          <option key={m.id} value={m.id}>{m.titulo} · {m.morada.slice(0, 42)}</option>
+                        ))}
+                      </select>
+                    </Campo>
+                  </div>
+                )}
                 <div className="sm:col-span-2">
                   <Campo rotulo="Morada completa">
                     <input className={inputClasse} value={morada} onChange={(e) => setMorada(e.target.value)} placeholder="Rua, número, localidade" />

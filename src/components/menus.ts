@@ -19,6 +19,7 @@ export const menuAdmin: MenuItem[] = [
   { href: "/admin/promocoes", label: "Promoções", icone: "etiqueta" },
   { href: "/admin/galeria", label: "Galeria", icone: "mensagem" },
   { href: "/admin/conteudo", label: "Conteúdo", icone: "casaLimpa" },
+  { href: "/admin/mensagens", label: "Mensagens", icone: "email" },
   { href: "/admin/relatorios", label: "Relatórios", icone: "ficheiro" },
   { href: "/admin/definicoes", label: "Definições", icone: "definicoes" },
 ];
@@ -27,6 +28,8 @@ export const menuCliente: MenuItem[] = [
   { href: "/conta", label: "Painel Principal", icone: "casa" },
   { href: "/conta/pedidos", label: "Meus Pedidos", icone: "lista" },
   { href: "/conta/favoritos", label: "Favoritos", icone: "coracao" },
+  { href: "/conta/moradas", label: "Moradas", icone: "localizacao" },
+  { href: "/conta/mensagens", label: "Mensagens", icone: "email" },
   { href: "/conta/pagamentos", label: "Pagamentos", icone: "cartao" },
   { href: "/conta/avaliacoes", label: "Avaliações", icone: "estrela" },
   { href: "/conta/perfil", label: "Perfil", icone: "utilizador" },
