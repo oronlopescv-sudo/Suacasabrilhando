@@ -161,6 +161,17 @@ try {
     await c.query("INSERT INTO galeria (id, titulo, legenda, imagem, ordem) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING", [...item, i]);
   }
 
+  // Primeira conta de administração (só se ainda não houver admins)
+  const adm = await c.query("SELECT COUNT(*) n FROM users WHERE papel = 'admin'");
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminSenha = process.env.ADMIN_PASSWORD;
+  if (!Number(adm.rows[0]?.n) && adminEmail && adminSenha) {
+    const bcrypt = (await import('bcryptjs')).default;
+    const hash = bcrypt.hashSync(adminSenha, 12);
+    await c.query('INSERT INTO users (nome, email, senha_hash, papel) VALUES ($1,$2,$3,$4) ON CONFLICT (email) DO NOTHING', ['Administração', adminEmail.trim().toLowerCase(), hash, 'admin']);
+    console.log('[prepare-db] conta de administração criada para ' + adminEmail.trim().toLowerCase());
+  }
+
   console.log("[prepare-db] base pronta");
   process.exit(0);
 } catch (e) {
