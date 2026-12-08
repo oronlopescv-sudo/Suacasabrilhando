@@ -110,7 +110,13 @@ export default function PanelShell({
       <div className={`${t.main} px-5 py-5 lg:px-7`}>
         <header className="mb-5 flex items-center justify-between gap-4">
           <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-marinho">
-            <Icone nome={iconeTitulo} size={26} className={tema === "profissional" ? "text-[#5a4ad8]" : "text-azul"} />
+            {tema === "admin" ? (
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-azul text-white shadow-sm">
+                <Icone nome={iconeTitulo} size={22} />
+              </span>
+            ) : (
+              <Icone nome={iconeTitulo} size={26} className={tema === "profissional" ? "text-[#5a4ad8]" : "text-azul"} />
+            )}
             {titulo}
           </h1>
           <div className="relative flex items-center gap-3 text-marinho">

@@ -85,7 +85,8 @@
   "auditores": [
    "3 auditores em paralelo (público+cliente, empregada+admin, arquitectura vs PDFs)",
    "aplicado: cabeçalho numa fila, título 2 linhas, cartões encostados, link morto #testemunhos removido, badge ● Online, KPI calendário, miniaturas nas linhas (cliente e empregada), KPIs em círculo claro, rótulos Cliente/Empregada, barra lateral admin limpa, avatar só no cabeçalho, banner sala = foto do mockup",
-   "manter SEM: percentagens falsas e testemunhos fictícios (NADA DEMO)"
+   "manter SEM: percentagens falsas e testemunhos fictícios (NADA DEMO)",
+   "agente-medidor: 93% público, 95% cliente, 96% empregada, 92% admin → ~94% global; aplicados os 5 remates (Testemunhos reais na home c/ API pública, banner c/ foto de fundo, banner empregada lavanda, gráfico grande/carto lavanda, KPI lavanda, ícone título em quadrado azul, casa no 4º atalho, Receita Total, cabeçalhos de tabela sem CAIXA ALTA)"
   ]
  }
 }

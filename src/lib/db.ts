@@ -283,6 +283,14 @@ export async function mediaProfissional(workerId: string): Promise<number> {
   return isFinite(m) ? Math.round(m * 10) / 10 : 0;
 }
 
+// Testemunhos públicos do sítio: só avaliações REAIS de clientes (NADA DEMO).
+export async function avaliacoesPublicas(): Promise<{ nome: string; nota: number; comentario: string; quando: string }[]> {
+  const p = db();
+  if (!p) return [];
+  const r = await p.query("SELECT cliente_nome, avaliacao_nota, avaliacao_texto, criada_em FROM bookings WHERE avaliacao_nota IS NOT NULL AND estado = 'concluido' ORDER BY criada_em DESC LIMIT 8");
+  return r.rows.map((x) => ({ nome: String(x.cliente_nome ?? "Cliente"), nota: Math.min(5, Math.max(1, Number(x.avaliacao_nota))), comentario: String(x.avaliacao_texto ?? ""), quando: new Date(String(x.criada_em)).toISOString() }));
+}
+
 export async function recusar(ref: string, workerId: string) {
   const p = db();
   if (!p) return false;

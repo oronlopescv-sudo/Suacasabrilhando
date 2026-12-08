@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import Icone, { type IconeNome } from "@/components/Icones";
 import Logotipo from "@/components/Logotipo";
@@ -56,8 +57,36 @@ export function Beneficios() {
 
 // Secção de testemunhos: só volta quando houver avaliações reais do site.
 
-export function Faq() {
-  const { faq } = useConteudo();
+// Testemunhos com avaliações REAIS de clientes — sem nada fictício (regra NADA DEMO).
+export function Testemunhos() {
+  const [av, setAv] = React.useState<{ nome: string; nota: number; comentario: string; quando: string }[] | null>(null);
+  React.useEffect(() => {
+    fetch("/api/avaliacoes").then((r) => r.json()).then((d) => setAv(d.avaliacoes ?? [])).catch(() => setAv([]));
+  }, []);
+  return (
+    <section id="testemunhos" aria-labelledby="titulo-testemunhos" className="bg-white px-5 py-14 lg:px-8">
+      <Titulo id="titulo-testemunhos">Testemunhos</Titulo>
+      <p className="mx-auto mt-3 max-w-[680px] text-center text-[15px] text-[#5b6b7d]">Só aparecem aqui avaliações verdadeiras de quem já usou o serviço.</p>
+      {av === null ? (
+        <p className="mt-8 text-center text-sm text-[#5b6b7d]">A carregar…</p>
+      ) : av.length === 0 ? (
+        <p className="mt-8 rounded-xl bg-fundo px-5 py-4 text-center text-sm text-[#3d5168]">Ainda sem avaliações — assim que os clientes avaliarem os serviços, aparecem aqui.</p>
+      ) : (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {av.map((a, i) => (
+            <article key={i} className="rounded-2xl bg-fundo p-5 shadow-sm">
+              <p className="text-[#f59e0b]" aria-label={`${a.nota} de 5 estrelas`}>{"★".repeat(a.nota)}<span className="opacity-30">{"★".repeat(5 - a.nota)}</span></p>
+              {a.comentario && <p className="mt-2 text-sm text-[#1d2b3a]">{a.comentario}</p>}
+              <p className="mt-3 text-xs font-bold text-marinho">{a.nome}</p>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Faq() {  const { faq } = useConteudo();
   return (
     <section aria-labelledby="titulo-faq" className="bg-fundo px-5 py-14 lg:px-8">
       <div className="mx-auto max-w-3xl">

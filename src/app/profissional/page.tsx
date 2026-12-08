@@ -24,7 +24,7 @@ export default function PainelProfissional() {
         <div className="mb-5"><Aviso>A sua conta está «{PROF_ESTADO_LABEL[eu.estado]}». Só pode aceitar serviços depois de aprovada pela administração.</Aviso></div>
       )}
 
-      <section className="mb-5 flex items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-r from-[#6d4ddf] to-[#4f46e5] p-6 text-white">
+      <section className="mb-5 flex items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-r from-[#8f7cf7] to-[#a99af9] p-6 text-white">
         <div>
           <h2 className="text-2xl font-extrabold">Olá, {sessao?.nome}!</h2>
           <p className="text-sm text-[#e6e1ff]">Aqui pode gerir os seus serviços<br />e acompanhar os seus ganhos.</p>

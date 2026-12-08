@@ -115,7 +115,7 @@ export function Tabela({ cabecalhos, children }: { cabecalhos: string[]; childre
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-[#5b6b7d]">
+        <thead className="text-xs font-semibold text-[#5b6b7d]">
           <tr className="border-b border-[#e3ecf7]">
             {cabecalhos.map((h) => (
               <th key={h} className="px-3 py-2.5 font-semibold">{h}</th>

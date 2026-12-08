@@ -2,7 +2,7 @@ import SiteHeader from "@/components/SiteHeader";
 import HeroCarousel from "@/components/HeroCarousel";
 import CategoriasCards from "@/components/CategoriasCards";
 import GaleriaDestaque from "@/components/GaleriaDestaque";
-import { Beneficios, ComoFunciona, Contactos, Faq, RodapePublico } from "@/components/SecoesSite";
+import { Beneficios, ComoFunciona, Contactos, Faq, RodapePublico, Testemunhos } from "@/components/SecoesSite";
 
 export default function Home() {
   return (
@@ -15,6 +15,7 @@ export default function Home() {
         </div>
         <ComoFunciona />
         <Beneficios />
+        <Testemunhos />
         <GaleriaDestaque />
         <Faq />
         <Contactos />

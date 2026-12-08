@@ -8,6 +8,7 @@ const menu = [
   { href: "#como-funciona", label: "Como Funciona" },
   { href: "/precos", label: "Preços" },
   { href: "/galeria", label: "Galeria" },
+  { href: "#testemunhos", label: "Testemunhos" },
   { href: "#contactos", label: "Contactos" },
 ];
 

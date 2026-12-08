@@ -12,7 +12,7 @@ const atalhos = [
   { href: "/admin/clientes", titulo: "Gerir Clientes", texto: "Adicionar / editar", cor: "bg-verde", icone: "utilizadores" as IconeNome },
   { href: "/admin/profissionais", titulo: "Gerir Empregadas", texto: "Aprovar inscrições", cor: "bg-roxo", icone: "utilizador" as IconeNome },
   { href: "/admin/pagamentos", titulo: "Gerir Pagamentos", texto: "Ver transações", cor: "bg-[#f59e0b]", icone: "cartao" as IconeNome },
-  { href: "/admin/promocoes", titulo: "Criar Promoção", texto: "Descontos especiais", cor: "bg-azul", icone: "etiqueta" as IconeNome },
+  { href: "/admin/promocoes", titulo: "Criar Promoção", texto: "Descontos especiais", cor: "bg-azul", icone: "casa" as IconeNome },
 ];
 
 export default function AdminDashboard() {
@@ -29,7 +29,7 @@ export default function AdminDashboard() {
         <Kpi cor="bg-azul" icone="utilizadores" titulo="Clientes" valor={String(estado.utilizadores.filter((u) => u.role === "cliente").length)} />
         <Kpi cor="bg-verde" icone="maleta" titulo="Empregadas" valor={String(estado.profissionais.filter((p) => p.estado === "aprovada").length)} />
         <Kpi cor="bg-roxo" icone="calendario" titulo="Pedidos" valor={String(estado.reservas.length)} />
-        <Kpi cor="bg-[#f59e0b]" icone="euro" titulo="Receita total" valor={formatarEuros(receita)} />
+        <Kpi cor="bg-[#f59e0b]" icone="euro" titulo="Receita Total" valor={formatarEuros(receita)} />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
@@ -48,9 +48,10 @@ export default function AdminDashboard() {
           )}
         </Cartao>
 
-        <Cartao titulo="Evolução dos pedidos">
+        <section className="rounded-2xl bg-[#eef0fb] p-5 shadow-sm">
+          <h2 className="mb-4 text-[17px] font-bold text-marinho">Evolução dos pedidos</h2>
           <EvolucaoReservas reservas={estado.reservas} />
-        </Cartao>
+        </section>
       </section>
 
       <section className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -73,7 +74,7 @@ export default function AdminDashboard() {
 // KPI do mockup: cartão branco com quadrado de cor à esquerda e número grande.
 function Kpi({ cor, icone, titulo, valor }: { cor: string; icone: IconeNome; titulo: string; valor: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-md">
+    <div className="flex items-center gap-3 rounded-2xl bg-[#f4f8fe] p-4 shadow-sm ring-1 ring-white">
       <div className={`${cor} flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white`}>
         <Icone nome={icone} size={22} />
       </div>
@@ -111,7 +112,7 @@ function EvolucaoReservas({ reservas }: { reservas: { criadaEm: string }[] }) {
   // eixo Y: quatro marcas entre 0 e o máximo arredondado a número "bonito"
   const teto = Math.max(1, Math.ceil(max / 4) * 4);
   const marca = (v: number) => (teto >= 1000 ? `${(v / 1000).toLocaleString("pt-PT", { maximumFractionDigits: 1 })}k` : String(v));
-  const W = 560, H = 150, P = 34;
+  const W = 620, H = 200, P = 44;
   const passo = (W - P * 2) / Math.max(meses.length - 1, 1);
   const pontos = meses.map((m, i) => ({ x: P + i * passo, y: H - 24 - Math.round(((m.n / teto) * (H - 60))) }));
   const linha = pontos.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
@@ -125,7 +126,7 @@ function EvolucaoReservas({ reservas }: { reservas: { criadaEm: string }[] }) {
       <figure className="overflow-hidden">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Pedidos por mês nos últimos ${janela} meses: ${rotuloCima}`}>
           {[0.25, 0.5, 0.75, 1].map((f) => <line key={f} x1={P} x2={W - P} y1={(H - 24) * f} y2={(H - 24) * f} stroke="#eef3f9" strokeWidth="1" />)}
-          {[0, 0.5, 1].map((f) => <text key={f} x={P - 6} y={((H - 24) * (1 - f)) + 4} textAnchor="end" fontSize="10" fill="#5b6b7d">{marca(Math.round(teto * f))}</text>)}
+          {[0, 0.5, 1].map((f) => <text key={f} x={P - 6} y={((H - 24) * (1 - f)) + 4} textAnchor="end" fontSize="12" fill="#5b6b7d">{marca(Math.round(teto * f))}</text>)}
           <path d={area} fill="#168DE2" opacity="0.12" />
           <path d={linha} fill="none" stroke="#168DE2" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
           {pontos.map((p, i) => (
@@ -134,7 +135,7 @@ function EvolucaoReservas({ reservas }: { reservas: { criadaEm: string }[] }) {
               <title>{`${meses[i].rotulo}: ${meses[i].n} pedido(s)`}</title>
             </g>
           ))}
-          {pontos.map((p, i) => <text key={i} x={p.x} y={H - 6} textAnchor="middle" fontSize="11" fill="#5b6b7d" transform={janela === 12 ? `rotate(30 ${p.x} ${H - 6})` : undefined}>{meses[i].rotulo}</text>)}
+          {pontos.map((p, i) => <text key={i} x={p.x} y={H - 6} textAnchor="middle" fontSize="12" fill="#5b6b7d" transform={janela === 12 ? `rotate(30 ${p.x} ${H - 6})` : undefined}>{meses[i].rotulo}</text>)}
         </svg>
         <figcaption className="sr-only">Pedidos por mês nos últimos {janela} meses.</figcaption>
       </figure>

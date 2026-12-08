@@ -18,7 +18,7 @@ export type ConteudoSite = {
 export const categorias = [
   { slug: "domestica", titulo: "Limpeza doméstica", sub: "Casas e apartamentos", cor: "bg-gradient-to-br from-[#2aa0f0] to-[#1270c4]", icone: "casa" },
   { slug: "empresarial", titulo: "Limpeza empresarial", sub: "Escritórios e lojas", cor: "bg-gradient-to-br from-[#3ed57c] to-[#1fa957]", icone: "edificio" },
-  { slug: "profunda", titulo: "Limpeza profunda", sub: "Após obras e mudanças", cor: "bg-gradient-to-br from-[#ff9a72] to-[#f26e47]", icone: "vassoura" },
+  { slug: "profunda", titulo: "Limpeza profunda", sub: "Após obras e mudanças", cor: "bg-gradient-to-br from-[#fb8f3d] to-[#e06a10]", icone: "vassoura" },
   { slug: "alojamento", titulo: "Alojamento local", sub: "Preparação de apartamentos", cor: "bg-gradient-to-br from-[#9a6bf0] to-[#7044d6]", icone: "cama" },
 ] as const;
 

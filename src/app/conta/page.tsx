@@ -26,12 +26,12 @@ export default function PainelCliente() {
 
   return (
     <PanelShell tema="cliente" titulo="Painel do Cliente" iconeTitulo="casa" menu={menu} avatar="/imagens/avatar-cliente-mockup.jpg" linhaExtra={<p className="mt-1 text-xs font-semibold text-[#4ade80]">● Online</p>}>
-      <section className="mb-5 flex items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-r from-[#dbeefc] to-[#f4fbff] p-6">
-        <div>
+      <section className="mb-5 relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#dbeefc] to-[#f4fbff] p-6">
+        <Image src="/imagens/banner-sala-cliente-mockup.jpg" alt="" fill sizes="100vw" className="hidden object-cover object-right opacity-90 md:block" aria-hidden="true" />
+        <div className="relative z-10 max-w-[62%]">
           <h2 className="text-2xl font-extrabold text-marinho">Olá, {sessao?.nome}!</h2>
           <p className="text-sm">Bem-vindo à sua área pessoal.</p>
         </div>
-        <Image src="/imagens/banner-sala-cliente-mockup.jpg" alt="" width={260} height={90} className="hidden h-[90px] w-[260px] rounded-xl object-cover md:block" />
       </section>
 
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
