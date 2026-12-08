@@ -128,6 +128,10 @@ try {
     );
   `);
 
+  // coluna email nas profissionais (para o painel e sincronização) — idempotente
+  await c.query('ALTER TABLE workers ADD COLUMN IF NOT EXISTS email VARCHAR(160)');
+  await c.query('UPDATE workers w SET email = u.email FROM users u WHERE w.user_id = u.id');
+
   // Sementes de conteúdo (idempotentes) — serviços e galeria do catálogo oficial
   const servicos = [
     ["limpeza-domestica", "Limpeza doméstica", "Casas e apartamentos", "domestica", 4500, 3, [{ id: "frigorifico", nome: "Interior do frigorífico", preco: 1500 }, { id: "janelas", nome: "Janelas", preco: 2000 }]],
