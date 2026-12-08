@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { lerSessao } from "@/lib/sessao";
 import { calcularPreco } from "@/lib/catalogo";
