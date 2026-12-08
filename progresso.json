@@ -1,7 +1,7 @@
 {
  "projeto": "SUA CASA BRILHANDO (suacasabrilhando) — marketplace de limpezas, Mindelo/São Vicente",
  "repo": "oronlopescv-sudo/Suacasabrilhando (público, main)",
- "atualizado": "2026-12-08",
+ "atualizado": "2026-12-08 (lote fase 2: conteúdo editável + candidatura de profissional)",
  "stack": {
   "next": "16.5.1",
   "react": "19.3.1",
@@ -31,9 +31,9 @@
  ],
  "falta": [
   "Dono: STRIPE sk_test_… (e webhook com segredo) para pagamentos online",
-  "Dono: contactos reais (email/telefone/morada) em src/lib/conteudo.ts",
-  "Fase 2+: uploads de documentos das profissionais (bucket privado), mensagens por utilizador, notificações por email (Resend), webhooks Stripe idempotentes e relatórios+CSV",
-  "Domínio próprio + SSL (dono decide o nome)"
+  "Dono: contactos reais — AGORA editáveis em /admin/conteudo no painel (email, telefone, morada)",
+  "Fase 2 em seguida: uploads de documentos das profissionais (balde privado), moradas guardadas do cliente, notificações no servidor (sino), recuperação de palavra-passe (precisa Resend)",
+  "Fase 3+: webhooks Stripe idempotentes, relatórios com filtros por data, domínio próprio + SSL (dono decide o nome)"
  ],
  "fichas": {
   "app": "op-suacasabrilhando (OrsonPainel neste VM)",
@@ -43,7 +43,7 @@
  "pusher": "/root/push-suacasabrilhando.py (mesmo padrão dos outros; fetch+reset depois)",
  "prompt_original": "docs/PROMPT_NEXTJS.txt (fases 1+2 pedidas; pagamentos em modo teste ligados de ponta a ponta)",
  "deploy": {
-  "painel": "OrsonPainel (VM própria) — app id 8",
+  "painel": "OrsonPainel (VM própria) — app id 9; sítio do dono: https://site-suacasabrilhando.8szdl6.easypanel.host (actualizar lá = 1 Deploy na ficha do app)",
   "url": "http://169.58.196.182:3006",
   "bd": "suacasabrilhando-dados (postgres interno ao painel)",
   "estado": "no ar, 12 tabelas, sementes de conteúdo aplicadas, zero dados de teste"
@@ -59,6 +59,11 @@
    "login admin",
    "390px zero derrame (/, /servicos, /entrar)",
    "zero menções a demo no código"
+  ],
+  "lote2": [
+   "editor /admin/conteudo: altera FAQ → home mostra → repõe → home volta ao original",
+   "candidatura /tornar-se-profissional → conta em análise → admin aprova",
+   "390px sem derrame em /admin/conteudo, /admin/profissionais, /tornar-se-profissional, /profissional/perfil"
   ]
  }
 }
