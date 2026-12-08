@@ -54,7 +54,7 @@ export async function servicos(): Promise<ServicoLinha[]> {
   const p = db();
   if (!p) return [];
   const r = await p.query('SELECT slug, nome, sub, categoria, preco_cents, duracao_h, ativo, opcoes FROM services ORDER BY id');
-  return r.rows.map((x) => ({ ...x, preco_cents: Number(x.preco_cents), duracao_h: Number(x.duracao_h), ativo: Boolean(x.ativo), opcoes: safe(x.opcoes) }));
+  return r.rows.map((x) => ({ ...x, preco_cents: Number(x.preco_cents), duracao_h: Number(x.duracao_h), ativo: Boolean(x.ativo), opcoes: safe(x.opcoes) as { id: string; nome: string; preco: number }[] }));
 }
 
 export async function guardarServico(slug: string, dados: { nome?: string; precoCents?: number; duracaoH?: number; ativo?: boolean; sub?: string }) {
@@ -134,12 +134,12 @@ function reservaDeRow(row: Record<string, unknown>): ReservaLinha {
     servicoSlug: String(row.servico_slug), servicoNome: String(row.servico_nome ?? ''),
     data: String(row.data).slice(0, 10), hora: String(row.hora).slice(0, 5), morada: String(row.morada ?? ''),
     tipoImovel: String(row.tipo_imovel ?? ''), area: Number(row.area ?? 0), instrucoes: String(row.instrucoes ?? ''),
-    opcoes: safe(row.opcoes), precoCents: Number(row.preco_cents ?? 0), comissaoCents: Number(row.comissao_cents ?? 0),
+    opcoes: safe(row.opcoes).map(String), precoCents: Number(row.preco_cents ?? 0), comissaoCents: Number(row.comissao_cents ?? 0),
     profissionalId: row.profissional_id == null ? null : String(row.profissional_id), estado: String(row.estado),
     avaliacao: row.avaliacao_nota == null ? null : { nota: Number(row.avaliacao_nota), comentario: String(row.avaliacao_texto ?? '') },
     stripeSessionId: row.stripe_session_id == null ? null : String(row.stripe_session_id),
     pagamentoEstado: row.pagamento_estado == null ? null : String(row.pagamento_estado),
-    recusadasPor: safe(row.recusadas_por), criadaEm: new Date(String(row.criada_em)).toISOString(), historico: [],
+    recusadasPor: safe(row.recusadas_por).map(String), criadaEm: new Date(String(row.criada_em)).toISOString(), historico: [],
   };
 }
 
@@ -332,9 +332,9 @@ export async function apagarComentario(itemId: string, comentarioId: string) {
   return !!(r.rowCount);
 }
 
-function safe(v: unknown): string[] {
-  if (Array.isArray(v)) return v.map(String);
-  if (typeof v === 'string') { try { const j = JSON.parse(v); return Array.isArray(j) ? j.map(String) : []; } catch { return []; } }
+function safe(v: unknown): unknown[] {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string') { try { const j = JSON.parse(v); return Array.isArray(j) ? j : []; } catch { return []; } }
   return [];
 }
 
