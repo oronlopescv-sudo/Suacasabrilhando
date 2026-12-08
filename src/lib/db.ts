@@ -35,11 +35,24 @@ export async function criarFichaProfissional(userId: number, nome: string, telef
   await p.query('INSERT INTO workers (user_id, nome, telefone, estado) VALUES ($1,$2,$3,$4)', [userId, nome.trim(), telefone?.trim() || null, 'em_analise']);
 }
 
-export async function atualizarPerfil(email: string, nome: string, telefone: string) {
+export async function atualizarPerfil(email: string, nome: string, telefone: string, extra?: { zona?: string; apresentacao?: string }) {
   const p = db();
   if (!p) return false;
   await p.query('UPDATE users SET nome = $2, telefone = $3 WHERE email = $1', [email.toLowerCase(), nome.trim(), telefone.trim() || null]);
-  await p.query('UPDATE workers SET nome = $2, telefone = $3 WHERE user_id = (SELECT id FROM users WHERE email = $1)', [email.toLowerCase(), nome.trim(), telefone.trim() || null]);
+  const extraLimpo = {
+    zona: extra?.zona !== undefined ? extra.zona.trim().slice(0, 80) : undefined,
+    apresentacao: extra?.apresentacao !== undefined ? extra.apresentacao.trim().slice(0, 1200) : undefined,
+  };
+  if (extraLimpo.zona !== undefined && extraLimpo.apresentacao !== undefined) {
+    await p.query('UPDATE workers SET nome = $2, telefone = $3, zona = $4, apresentacao = $5 WHERE user_id = (SELECT id FROM users WHERE email = $1)',
+      [email.toLowerCase(), nome.trim(), telefone.trim() || null, extraLimpo.zona, extraLimpo.apresentacao]);
+  } else if (extraLimpo.zona !== undefined) {
+    await p.query('UPDATE workers SET nome = $2, telefone = $3, zona = $4 WHERE user_id = (SELECT id FROM users WHERE email = $1)',
+      [email.toLowerCase(), nome.trim(), telefone.trim() || null, extraLimpo.zona]);
+  } else {
+    await p.query('UPDATE workers SET nome = $2, telefone = $3 WHERE user_id = (SELECT id FROM users WHERE email = $1)',
+      [email.toLowerCase(), nome.trim(), telefone.trim() || null]);
+  }
   return true;
 }
 
@@ -116,6 +129,26 @@ export async function definirComissao(percent: number) {
   if (!p) return;
   const v = Math.min(50, Math.max(0, Math.round(percent)));
   await p.query("INSERT INTO settings (chave, valor) VALUES ('comissao_percent', $1) ON CONFLICT (chave) DO UPDATE SET valor = $1", [String(v)]);
+}
+
+/* ── conteúdo do site (carrossel, textos, FAQ e contactos) ─────────────────── */
+
+export async function conteudoDoSite(): Promise<Record<string, unknown> | null> {
+  const p = db();
+  if (!p) return null;
+  const r = await p.query("SELECT valor FROM settings WHERE chave = 'site_conteudo'");
+  if (!r.rows[0]?.valor) return null;
+  try {
+    const j = JSON.parse(String(r.rows[0].valor));
+    return j && typeof j === 'object' ? j : null;
+  } catch { return null; }
+}
+
+export async function gravarConteudoSite(conteudo: Record<string, unknown>): Promise<boolean> {
+  const p = db();
+  if (!p) return false;
+  await p.query("INSERT INTO settings (chave, valor) VALUES ('site_conteudo', $1) ON CONFLICT (chave) DO UPDATE SET valor = $1", [JSON.stringify(conteudo)]);
+  return true;
 }
 
 /* ── reservas ───────────────────────────────────────────────────────────────── */
@@ -292,12 +325,12 @@ export async function reembolsar(pagamentoId: string) {
   return !!(r.rows[0]);
 }
 
-export async function profissionais(): Promise<{ id: string; nome: string; email: string; telefone: string; zona: string; estado: string; avaliacao: number }[]> {
+export async function profissionais(): Promise<{ id: string; nome: string; email: string; telefone: string; zona: string; apresentacao: string; estado: string; avaliacao: number }[]> {
   const p = db();
   if (!p) return [];
-  const r = await p.query('SELECT id, nome, email, telefone, zona, estado FROM workers ORDER BY id');
+  const r = await p.query('SELECT id, nome, email, telefone, zona, COALESCE(apresentacao, \'\') AS apresentacao, estado FROM workers ORDER BY id');
   const saida = [];
-  for (const w of r.rows) saida.push({ id: String(w.id), nome: String(w.nome), email: String(w.email ?? ''), telefone: String(w.telefone ?? ''), zona: String(w.zona ?? ''), estado: String(w.estado), avaliacao: await mediaProfissional(String(w.id)) });
+  for (const w of r.rows) saida.push({ id: String(w.id), nome: String(w.nome), email: String(w.email ?? ''), telefone: String(w.telefone ?? ''), zona: String(w.zona ?? ''), apresentacao: String(w.apresentacao ?? ''), estado: String(w.estado), avaliacao: await mediaProfissional(String(w.id)) });
   return saida;
 }
 export async function mudarProfissional(id: string, estado: string) {

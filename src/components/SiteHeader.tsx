@@ -38,6 +38,9 @@ export default function SiteHeader() {
         <Link href="/registar" className="rounded-lg bg-amarelo px-3 py-2 text-xs font-bold text-marinho hover:brightness-95 sm:px-5 sm:text-sm">
           Registar
         </Link>
+        <Link href="/tornar-se-profissional" className="hidden rounded-lg border border-[#d6e4f2] px-3 py-2 text-xs font-bold text-marinho hover:bg-fundo sm:inline-block sm:text-sm">
+          Ser profissional
+        </Link>
         <details className="relative xl:hidden">
           <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[#d6e4f2] text-marinho" aria-label="Abrir menu">
             <span className="text-lg leading-none" aria-hidden="true">☰</span>

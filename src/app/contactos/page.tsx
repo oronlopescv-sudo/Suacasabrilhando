@@ -3,9 +3,10 @@
 import { useState } from "react";
 import PaginaPublica from "@/components/PaginaPublica";
 import { Aviso, Btn, Campo, Cartao, inputClasse } from "@/components/ui";
-import { contactos } from "@/lib/conteudo";
+import { useConteudo } from "@/lib/store";
 
 export default function Contactos() {
+  const { contactos } = useConteudo();
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [texto, setTexto] = useState("");

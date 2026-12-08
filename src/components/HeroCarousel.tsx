@@ -2,17 +2,21 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { slides } from "@/lib/conteudo";
+import { useConteudo } from "@/lib/store";
 
 const INTERVALO_MS = 6000;
 
 export default function HeroCarousel() {
+  const slides = useConteudo().slides;
   const [atual, setAtual] = useState(0);
   const [pausado, setPausado] = useState(false);
   const total = slides.length;
 
   const anterior = useCallback(() => setAtual((i) => (i - 1 + total) % total), [total]);
   const seguinte = useCallback(() => setAtual((i) => (i + 1) % total), [total]);
+
+  // o conteúdo pode chegar do servidor com menos slides — recua para o 1.º
+  useEffect(() => { if (atual >= total) setAtual(0); }, [total, atual]);
 
   useEffect(() => {
     if (pausado) return;
@@ -35,7 +39,7 @@ export default function HeroCarousel() {
       {/* Uma fotografia por slide; a troca é feita com transição de opacidade */}
       {slides.map((s, i) => (
         <div
-          key={s.titulo}
+          key={`${i}-${s.titulo.slice(0, 12)}`}
           aria-hidden="true"
           className={`absolute inset-y-0 right-0 w-[50%] bg-cover bg-[position:left_center] transition-opacity duration-700 ${i === atual ? "opacity-100" : "opacity-0"}`}
           style={{ backgroundImage: `url(${s.imagem})` }}
@@ -78,7 +82,7 @@ export default function HeroCarousel() {
       <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
         {slides.map((s, i) => (
           <button
-            key={s.titulo}
+            key={`${i}-${s.titulo.slice(0, 12)}`}
             type="button"
             onClick={() => setAtual(i)}
             aria-label={`Ir para o slide ${i + 1}`}

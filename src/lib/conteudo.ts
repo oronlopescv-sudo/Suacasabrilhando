@@ -1,4 +1,20 @@
 // Conteúdo do site público (secções de apresentação, FAQ e contactos).
+// Os padrões servem de fallback: o sítio mostra o valor guardado na base de
+// dados quando o administrador já editou /admin/conteudo, e estes valores
+// enquanto não o fez (e em ecrãs sem ligação ao servidor).
+export type SlideConteudo = { titulo: string; imagem: string; destaque: string; texto: string };
+export type PassoConteudo = { titulo: string; texto: string; icone: string };
+export type BeneficioConteudo = { titulo: string; texto: string; icone: string };
+export type PerguntaConteudo = { pergunta: string; resposta: string };
+export type ContactosConteudo = { email: string; telefone: string; morada: string };
+
+export type ConteudoSite = {
+  slides: SlideConteudo[];
+  passos: PassoConteudo[];
+  beneficios: BeneficioConteudo[];
+  faq: PerguntaConteudo[];
+  contactos: ContactosConteudo;
+};
 export const categorias = [
   { slug: "domestica", titulo: "Limpeza doméstica", sub: "Casas e apartamentos", cor: "bg-gradient-to-br from-[#2aa0f0] to-[#1270c4]", icone: "casa" },
   { slug: "empresarial", titulo: "Limpeza empresarial", sub: "Escritórios e lojas", cor: "bg-gradient-to-br from-[#3ed57c] to-[#1fa957]", icone: "edificio" },
@@ -30,7 +46,7 @@ export const faq = [
   { pergunta: "Como é calculado o preço?", resposta: "O valor é apresentado antes do pagamento. A política de preços está por confirmar pelo cliente." },
   { pergunta: "Posso cancelar uma reserva?", resposta: "As regras de cancelamento, com prazos e eventual reembolso, estão por confirmar pelo cliente." },
   { pergunta: "Quais formas de pagamento são aceites?", resposta: "O pagamento é feito online na plataforma. Os métodos disponíveis estão por confirmar." },
-  { pergunta: "Como me torno profissional?", resposta: "Registe-se como profissional. A conta fica em análise até à aprovação pela administração." },
+  { pergunta: "Como me torno profissional?", resposta: "Candidate-se em «Ser profissional» no sítio. A conta fica em análise até à aprovação pela administração." },
 ] as const;
 
 export const contactos = {
@@ -38,3 +54,12 @@ export const contactos = {
   telefone: "[Telefone a definir]",
   morada: "[Morada a definir]",
 } as const;
+
+// Padrão completo (o que o ficheiro define a partir das listas em cima).
+export const CONTEUDO_PADRAO: ConteudoSite = {
+  slides: slides.map((s) => ({ ...s })),
+  passos: passos.map((p) => ({ ...p })),
+  beneficios: beneficios.map((b) => ({ ...b })),
+  faq: faq.map((f) => ({ ...f })),
+  contactos: { ...contactos },
+};

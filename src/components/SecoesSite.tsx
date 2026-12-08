@@ -1,7 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import Icone, { type IconeNome } from "@/components/Icones";
 import Logotipo from "@/components/Logotipo";
-import { beneficios, contactos, faq, passos } from "@/lib/conteudo";
+import { useConteudo } from "@/lib/store";
 
 function Titulo({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
@@ -12,13 +14,14 @@ function Titulo({ children, id }: { children: React.ReactNode; id?: string }) {
 }
 
 export function ComoFunciona() {
+  const { passos } = useConteudo();
   return (
     <section id="como-funciona" aria-labelledby="titulo-como-funciona" className="bg-white px-5 py-14 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <Titulo id="titulo-como-funciona">Como funciona</Titulo>
         <ol className="mt-10 grid gap-6 md:grid-cols-3">
           {passos.map((p, i) => (
-            <li key={p.titulo} className="relative rounded-2xl bg-fundo p-6 text-center shadow-sm">
+            <li key={`${i}-${p.titulo.slice(0, 12)}`} className="relative rounded-2xl bg-fundo p-6 text-center shadow-sm">
               <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-azul text-lg font-bold text-white">{i + 1}</span>
               <Icone nome={p.icone as IconeNome} size={34} className="mx-auto mb-2 text-azul" />
               <h3 className="text-lg font-bold text-marinho">{p.titulo}</h3>
@@ -32,13 +35,14 @@ export function ComoFunciona() {
 }
 
 export function Beneficios() {
+  const { beneficios } = useConteudo();
   return (
     <section aria-labelledby="titulo-beneficios" className="bg-fundo px-5 py-14 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <Titulo id="titulo-beneficios">Porque escolher a Sua Casa Brilhando</Titulo>
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {beneficios.map((b) => (
-            <li key={b.titulo} className="rounded-2xl bg-white p-5 shadow-sm">
+          {beneficios.map((b, i) => (
+            <li key={`${i}-${b.titulo.slice(0, 12)}`} className="rounded-2xl bg-white p-5 shadow-sm">
               <Icone nome={b.icone as IconeNome} size={30} className="mb-3 text-turquesa" />
               <h3 className="font-bold text-marinho">{b.titulo}</h3>
               <p className="mt-1 text-sm text-[#3d5168]">{b.texto}</p>
@@ -53,13 +57,14 @@ export function Beneficios() {
 // Secção de testemunhos: só volta quando houver avaliações reais do site.
 
 export function Faq() {
+  const { faq } = useConteudo();
   return (
     <section aria-labelledby="titulo-faq" className="bg-fundo px-5 py-14 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <Titulo id="titulo-faq">Perguntas frequentes</Titulo>
         <div className="mt-8 space-y-3">
-          {faq.map((f) => (
-            <details key={f.pergunta} className="group rounded-xl bg-white p-4 shadow-sm">
+          {faq.map((f, i) => (
+            <details key={`${i}-${f.pergunta.slice(0, 12)}`} className="group rounded-xl bg-white p-4 shadow-sm">
               <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-marinho">
                 {f.pergunta}
                 <span className="text-azul transition group-open:rotate-180" aria-hidden="true">
@@ -76,6 +81,7 @@ export function Faq() {
 }
 
 export function Contactos() {
+  const { contactos } = useConteudo();
   const itens = [
     { icone: "email", titulo: "Email", valor: contactos.email },
     { icone: "telefone", titulo: "Telefone", valor: contactos.telefone },
@@ -124,6 +130,7 @@ export function RodapePublico() {
           <Link href="/servicos" className="hover:underline">Serviços</Link>
           <Link href="/entrar" className="hover:underline">Entrar</Link>
           <Link href="/registar" className="hover:underline">Registar</Link>
+          <Link href="/tornar-se-profissional" className="hover:underline">Ser profissional</Link>
         </nav>
       </div>
       <p className="mx-auto mt-8 max-w-6xl border-t border-white/15 pt-5 text-xs text-[#9fb6cf]">

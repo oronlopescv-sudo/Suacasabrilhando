@@ -2,7 +2,7 @@ import { connection } from 'next/server';
 import { NextResponse } from "next/server";
 import { lerSessao } from "@/lib/sessao";
 import { servicos, promos, comissao, reservasDoCliente, reservasTodas, reservasDeProfissional,
-  profissionais, pagamentos, favoritosDe, mensagens, galeria, utilizadorPorEmail, db } from "@/lib/db";
+  profissionais, pagamentos, favoritosDe, mensagens, galeria, utilizadorPorEmail, db, conteudoDoSite } from "@/lib/db";
 
 function erro(m: string, estado = 503) { return NextResponse.json({ erro: m }, { status: estado }); }
 
@@ -24,6 +24,7 @@ export async function GET() {
   const galeriaItens = await galeria();
   const msgs = await mensagens();
   const promosLista = await promos();
+  const conteudo = await conteudoDoSite();
   const base = {
     servicos: servicosLista.map((s) => ({ slug: s.slug, nome: s.nome, sub: s.sub, categoria: s.categoria, precoBase: s.preco_cents, duracaoH: s.duracao_h, opcoes: s.opcoes, ativo: s.ativo })),
     profissionais: profs,
@@ -31,6 +32,7 @@ export async function GET() {
     comissaoPercent: pct,
     galeria: galeriaItens,
     mensagens: msgs,
+    conteudo: (conteudo && typeof conteudo === 'object') ? conteudo : null,
     ligado: true,
   };
   if (!sess) {
@@ -56,7 +58,7 @@ export async function GET() {
 }
 
 function semDados() {
-  return { utilizadores: [], servicos: [], profissionais: [], reservas: [], pagamentos: [], promos: [], favoritos: [], comissaoPercent: 15, mensagens: [], notificacoes: [], galeria: [] };
+  return { utilizadores: [], servicos: [], profissionais: [], reservas: [], pagamentos: [], promos: [], favoritos: [], comissaoPercent: 15, mensagens: [], notificacoes: [], galeria: [], conteudo: null };
 }
 
 function acompanha(x: { id: string } & Record<string, unknown>) {

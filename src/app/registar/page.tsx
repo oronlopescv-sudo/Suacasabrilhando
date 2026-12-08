@@ -47,6 +47,9 @@ export default function Registar() {
         <p className="mt-5 text-sm text-marinho">
           Já tem conta? <a href="/entrar" className="font-semibold text-azul">Entrar</a>
         </p>
+        <p className="mt-2 text-sm text-marinho">
+          É profissional de limpeza? <a href="/tornar-se-profissional" className="font-semibold text-azul">Candidate-se aqui</a>
+        </p>
       </Cartao>
     </PaginaPublica>
   );

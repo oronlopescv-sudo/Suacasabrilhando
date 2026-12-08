@@ -131,6 +131,8 @@ try {
   // coluna email nas profissionais (para o painel e sincronização) — idempotente
   await c.query('ALTER TABLE workers ADD COLUMN IF NOT EXISTS email VARCHAR(160)');
   await c.query('UPDATE workers w SET email = u.email FROM users u WHERE w.user_id = u.id');
+  // apresentação profissional (candidatura /tornar-se-profissional) — idempotente
+  await c.query('ALTER TABLE workers ADD COLUMN IF NOT EXISTS apresentacao VARCHAR(1200)');
 
   // Sementes de conteúdo (idempotentes) — serviços e galeria do catálogo oficial
   const servicos = [
@@ -148,6 +150,37 @@ try {
   }
   await c.query("INSERT INTO promos (codigo, percent, validade, ativo) VALUES ('BEMVINDO10', 10, '2026-12-31', true) ON CONFLICT (codigo) DO NOTHING");
   await c.query("INSERT INTO settings (chave, valor) VALUES ('comissao_percent', '15') ON CONFLICT (chave) DO NOTHING");
+
+  // Conteúdo do sítio público na base de dados, para a administração poder
+  // alterar carrossel, textos, FAQ e contactos em /admin/conteudo. A semente
+  // só entra se ainda não existir (ON CONFLICT DO NOTHING).
+  const conteudoSemente = {
+    slides: [
+      { titulo: "Limpeza Profissional", imagem: "/imagens/hero-foto-direita-mockup.jpg", destaque: "com um simples clique!", texto: "Casas, escritórios e muito mais...\ncom qualidade, confiança e preço justo." },
+      { titulo: "Limpeza empresarial", imagem: "/imagens/banner-sala-cliente-mockup.jpg", destaque: "sempre cuidada.", texto: "Um espaço de trabalho sempre cuidado.\nCom horários que se adaptam ao seu negócio." },
+      { titulo: "Limpeza profunda", imagem: "/imagens/banner-material-limpeza-mockup.jpg", destaque: "do chão ao teto.", texto: "Uma limpeza detalhada, do chão ao teto.\nIdeal após obras e mudanças." },
+      { titulo: "Alojamento local", imagem: "/imagens/hero-mulher-limpeza-mockup.jpg", destaque: "com confiança.", texto: "Prepare o próximo hóspede com confiança.\nApartamentos prontos a receber." },
+    ],
+    passos: [
+      { titulo: "Escolher serviço", texto: "Selecione o tipo de limpeza e as opções de que precisa.", icone: "lista" },
+      { titulo: "Marcar data", texto: "Escolha um dia e um horário disponíveis.", icone: "calendario" },
+      { titulo: "Pagar online", texto: "Pague na plataforma e acompanhe a sua reserva.", icone: "cartao" },
+    ],
+    beneficios: [
+      { titulo: "Marcação em poucos cliques", texto: "Faça o pedido sem telefonemas.", icone: "calendario" },
+      { titulo: "Pagamento online", texto: "Pague a reserva diretamente na plataforma.", icone: "cartao" },
+      { titulo: "Preço antes de confirmar", texto: "O valor é apresentado antes do pagamento.", icone: "euro" },
+      { titulo: "Acompanhe a reserva", texto: "Veja o estado de cada serviço na sua área pessoal.", icone: "relogio" },
+    ],
+    faq: [
+      { pergunta: "Como é calculado o preço?", resposta: "O valor é apresentado antes do pagamento. A política de preços está por confirmar pelo cliente." },
+      { pergunta: "Posso cancelar uma reserva?", resposta: "As regras de cancelamento, com prazos e eventual reembolso, estão por confirmar pelo cliente." },
+      { pergunta: "Quais formas de pagamento são aceites?", resposta: "O pagamento é feito online na plataforma. Os métodos disponíveis estão por confirmar." },
+      { pergunta: "Como me torno profissional?", resposta: "Candidata-se em «Ser profissional» no sítio. A conta fica em análise até à aprovação pela administração." },
+    ],
+    contactos: { email: "[Email a definir]", telefone: "[Telefone a definir]", morada: "[Morada a definir]" },
+  };
+  await c.query("INSERT INTO settings (chave, valor) VALUES ('site_conteudo', $1) ON CONFLICT (chave) DO NOTHING", [JSON.stringify(conteudoSemente)]);
 
   const galeria = [
     ["g1", "Sala de estar", "Limpeza completa de sala com acabamento em madeira.", "/imagens/banner-sala-cliente-mockup.jpg"],

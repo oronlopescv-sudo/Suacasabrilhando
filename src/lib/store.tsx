@@ -6,6 +6,24 @@
 import { calcularPreco } from "@/lib/catalogo";
 export { calcularPreco };
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { CONTEUDO_PADRAO, type ConteudoSite, type SlideConteudo, type PassoConteudo, type BeneficioConteudo, type PerguntaConteudo, type ContactosConteudo } from "@/lib/conteudo";
+
+// O conteúdo do sítio (carrossel, textos, FAQ, contactos) vem do servidor
+// (/api/sync, chave site_conteudo); os padrões do ficheiro são o fallback.
+export type { ConteudoSite, SlideConteudo, PassoConteudo, BeneficioConteudo, PerguntaConteudo, ContactosConteudo };
+function normalizarConteudo(v: unknown): ConteudoSite {
+  const d = CONTEUDO_PADRAO;
+  if (!v || typeof v !== "object") return d;
+  const c = v as Partial<ConteudoSite>;
+  const lista = (a: unknown) => (Array.isArray(a) ? a : null);
+  return {
+    slides: lista(c.slides)?.filter((s: unknown) => s && (s as SlideConteudo).titulo).map((s: unknown) => ({ titulo: String((s as SlideConteudo).titulo), imagem: String((s as SlideConteudo).imagem ?? ""), destaque: String((s as SlideConteudo).destaque ?? ""), texto: String((s as SlideConteudo).texto ?? "") })) ?? d.slides,
+    passos: lista(c.passos)?.filter((p: unknown) => p && (p as PassoConteudo).titulo).map((p: unknown) => ({ titulo: String((p as PassoConteudo).titulo), texto: String((p as PassoConteudo).texto ?? ""), icone: String((p as PassoConteudo).icone ?? "lista") })) ?? d.passos,
+    beneficios: lista(c.beneficios)?.filter((b: unknown) => b && (b as BeneficioConteudo).titulo).map((b: unknown) => ({ titulo: String((b as BeneficioConteudo).titulo), texto: String((b as BeneficioConteudo).texto ?? ""), icone: String((b as BeneficioConteudo).icone ?? "check") })) ?? d.beneficios,
+    faq: lista(c.faq)?.filter((f: unknown) => f && (f as PerguntaConteudo).pergunta).map((f: unknown) => ({ pergunta: String((f as PerguntaConteudo).pergunta), resposta: String((f as PerguntaConteudo).resposta ?? "") })) ?? d.faq,
+    contactos: { ...d.contactos, ...((c.contactos && typeof c.contactos === "object") ? c.contactos as ContactosConteudo : {}) },
+  };
+}
 
 export type Role = "cliente" | "profissional" | "admin";
 export type Estado =
@@ -14,7 +32,7 @@ export type Estado =
 export type EstadoProfissional = "em_analise" | "aprovada" | "suspensa" | "recusada";
 export type Opcao = { id: string; nome: string; preco: number };
 export type Servico = { slug: string; nome: string; sub: string; categoria: string; precoBase: number; duracaoH: number; opcoes: Opcao[]; ativo: boolean };
-export type Profissional = { id: string; nome: string; email: string; telefone: string; zona: string; estado: EstadoProfissional; avaliacao: number };
+export type Profissional = { id: string; nome: string; email: string; telefone: string; zona: string; apresentacao: string; estado: EstadoProfissional; avaliacao: number };
 export type Historico = { de: Estado | null; para: Estado; quando: string; quem: string };
 export type Reserva = {
   id: string; clienteEmail: string; servico: string; opcoes: string[]; data: string; hora: string;
@@ -43,11 +61,13 @@ export type Estado_ = {
   mensagens: Mensagem[];
   notificacoes: string[];
   galeria: ItemGaleria[];
+  conteudo: ConteudoSite;
 };
 
 const VAZIO: Estado_ = {
   utilizadores: [], sessaoEmail: null, servicos: [], profissionais: [], reservas: [],
   pagamentos: [], promos: [], favoritos: [], comissaoPercent: 15, mensagens: [], notificacoes: [], galeria: [],
+  conteudo: CONTEUDO_PADRAO,
 };
 
 export const ESTADO_LABEL: Record<Estado, string> = {
@@ -98,7 +118,7 @@ type Acoes = {
   login: (email: string, password: string) => Promise<{ ok: true; role: Role } | { ok: false; erro: string }>;
   logout: () => Promise<void>;
   registar: (dados: { nome: string; email: string; telefone: string; password: string }) => Promise<{ ok: true } | { ok: false; erro: string }>;
-  atualizarPerfil: (nome: string, telefone: string) => Promise<boolean>;
+  atualizarPerfil: (nome: string, telefone: string, extra?: { zona?: string; apresentacao?: string }) => Promise<boolean>;
   confirmarReserva: (dados: Omit<Reserva, "id" | "clienteEmail" | "precoCent" | "comissaoCent" | "profissionalId" | "estado" | "avaliacao" | "historico" | "criadaEm" | "recusadasPor" | "stripeSessionId">, promoCodigo: string, pagamentoRef?: string) => Promise<{ ok: true; id: string } | { ok: false; erro: string }>;
   mudarEstado: (id: string, para: Estado, quem: string) => Promise<boolean>;
   cancelarReserva: (id: string) => Promise<boolean>;
@@ -120,6 +140,8 @@ type Acoes = {
   notificar: (texto: string) => void;
   comentarGaleria: (itemId: string, texto: string) => Promise<boolean>;
   removerComentario: (itemId: string, comentarioId: string) => Promise<void>;
+  guardarConteudo: (conteudo: ConteudoSite) => Promise<boolean>;
+  candidatarProfissional: (dados: { nome: string; email: string; telefone: string; password: string; zona: string; apresentacao: string }) => Promise<{ ok: true } | { ok: false; erro: string }>;
 };
 
 const Contexto = createContext<Acoes | null>(null);
@@ -144,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         const res = await fetch("/api/sync", { cache: "no-store" });
         const dados = await res.json();
-        if (vivo && res.ok) setEstado({ ...VAZIO, ...dados });
+        if (vivo && res.ok) setEstado({ ...VAZIO, ...dados, conteudo: normalizarConteudo(dados.conteudo) });
       } catch {
         /* sem servidor: os ecrãs mostram o estado vazio */
       }
@@ -179,7 +201,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         // dados do novo perfil chegam do servidor
         const s = await fetch("/api/sync", { cache: "no-store" });
         const d = await s.json().catch(() => null);
-        if (s.ok && d) setEstado((e) => ({ ...e, ...d }));
+        if (s.ok && d) setEstado((e) => ({ ...e, ...d, conteudo: normalizarConteudo(d.conteudo ?? e.conteudo) }));
         return { ok: true, role: String(r.dados.papel) as Role };
       },
       logout: async () => {
@@ -200,13 +222,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }));
         return { ok: true as const };
       },
-      atualizarPerfil: async (nome, telefone) => {
-        const r = await post("/api/conta/perfil", { nome, telefone });
+      atualizarPerfil: async (nome, telefone, extra) => {
+        const r = await post("/api/conta/perfil", { nome, telefone, ...(extra ?? {}) });
         if (!r.ok) { atualizar((e) => notificar(e, String(r.dados.erro ?? "Não foi possível guardar o perfil."))); return false; }
         atualizar((e) => ({
           ...e,
           utilizadores: e.utilizadores.map((u) => (u.email === e.sessaoEmail ? { ...u, nome, telefone } : u)),
-          profissionais: e.profissionais.map((p) => (p.email === e.sessaoEmail ? { ...p, nome, telefone } : p)),
+          profissionais: e.profissionais.map((p) => (p.email === e.sessaoEmail ? { ...p, nome, telefone, zona: extra?.zona ?? p.zona, apresentacao: extra?.apresentacao ?? p.apresentacao } : p)),
         }));
         return true;
       },
@@ -390,6 +412,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await post("/api/galeria", { acao: "apagar", itemId, comentarioId });
         atualizar((e) => ({ ...e, galeria: e.galeria.map((g) => (g.id === itemId ? { ...g, comentarios: g.comentarios.filter((c) => c.id !== comentarioId) } : g)) }));
       },
+      guardarConteudo: async (conteudo) => {
+        const resp = await post("/api/conteudo", conteudo as unknown as Record<string, unknown>);
+        if (!resp.ok) { atualizar((e) => notificar(e, String(resp.dados.erro ?? "Não foi possível guardar o conteúdo."))); return false; }
+        atualizar((e) => ({ ...e, conteudo: normalizarConteudo(resp.dados.conteudo), notificacoes: [`Conteúdo do sítio guardado`, ...e.notificacoes] }));
+        return true;
+      },
+      candidatarProfissional: async (dados) => {
+        const email = dados.email.trim().toLowerCase();
+        if (!email.includes("@")) return { ok: false, erro: "Indique um email válido." };
+        if (dados.password.length < 8) return { ok: false, erro: "A palavra-passe deve ter pelo menos 8 caracteres." };
+        if (dados.apresentacao.trim().length < 20) return { ok: false, erro: "Escreva uma breve apresentação (20+ caracteres)." };
+        const r = await post("/api/profissionais/candidatar", { ...dados, email });
+        if (!r.ok) return { ok: false, erro: String(r.dados.erro ?? "Não foi possível candidatar-se.") };
+        atualizar((e) => ({
+          ...notificar(e, `Nova candidatura de profissional: ${dados.nome}`),
+          profissionais: [...e.profissionais, { id: String(r.dados.workerId ?? ""), nome: dados.nome, email, telefone: dados.telefone, zona: dados.zona, apresentacao: dados.apresentacao, estado: "em_analise" as EstadoProfissional, avaliacao: 0 }],
+        }));
+        const s = await fetch("/api/sync", { cache: "no-store" });
+        const d = await s.json().catch(() => null);
+        if (s.ok && d) setEstado((e) => ({ ...e, ...d, conteudo: normalizarConteudo(d.conteudo ?? e.conteudo) }));
+        return { ok: true as const };
+      },
       notificar: (texto) => atualizar((e) => notificar(e, texto)),
     };
   }, [estado, sessao, atualizar, pronto]);
@@ -410,6 +454,13 @@ export function useStore() {
   const c = useContext(Contexto);
   if (!c) throw new Error("useStore tem de estar dentro de StoreProvider");
   return c;
+}
+
+// Conteúdo do sítio público, com os padrões do ficheiro como fallback enquanto
+// o servidor (ou a administração) não tiver definido outro.
+export function useConteudo(): ConteudoSite {
+  const { estado } = useStore();
+  return estado.conteudo ?? CONTEUDO_PADRAO;
 }
 
 export function formatarEuros(cent: number) {
