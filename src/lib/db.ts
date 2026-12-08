@@ -18,7 +18,7 @@ export function db(): Pool | null {
 export async function utilizadorPorEmail(email: string) {
   const p = db();
   if (!p) return null;
-  const r = await p.query('SELECT u.id, u.nome, u.email, u.papel, u.telefone, u.senha_hash, u.estado_prof, w.id AS worker_id FROM users u LEFT JOIN workers w ON w.user_id = u.id WHERE u.email = $1 LIMIT 1', [email.trim().toLowerCase()]);
+  const r = await p.query('SELECT u.id, u.nome, u.email, u.papel, u.telefone, u.senha_hash, w.id AS worker_id FROM users u LEFT JOIN workers w ON w.user_id = u.id WHERE u.email = $1 LIMIT 1', [email.trim().toLowerCase()]);
   return r.rows[0] ?? null;
 }
 

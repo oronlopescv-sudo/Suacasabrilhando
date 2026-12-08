@@ -44,15 +44,15 @@ export default function HeroCarousel() {
       {/* Véu branco à esquerda para leitura do texto */}
       <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/10 to-transparent" />
 
-      <div className="relative z-10 max-w-[58%] py-12 pl-14 pr-6">
-        <h1 className="text-[52px] font-extrabold leading-[1.08] text-marinho">
+      <div className="relative z-10 w-full max-w-[58%] py-10 pl-6 pr-5 sm:py-12 sm:pl-14 sm:pr-6">
+        <h1 className="text-[30px] font-extrabold leading-[1.12] text-marinho sm:text-[52px] sm:leading-[1.08]">
           {slide.titulo}
           <span className="block text-azul">{slide.destaque}</span>
         </h1>
-        <p className="mt-4 whitespace-pre-line text-[21px] leading-[1.45] text-[#1d2b3a]">{slide.texto}</p>
+        <p className="mt-3 whitespace-pre-line text-[15px] leading-[1.5] text-[#1d2b3a] sm:mt-4 sm:text-[21px] sm:leading-[1.45]">{slide.texto}</p>
         <Link
           href="/servicos"
-          className="mt-6 inline-block rounded-lg bg-amarelo px-8 py-3 text-[18px] font-bold text-marinho shadow-sm hover:brightness-95"
+          className="mt-5 inline-block rounded-lg bg-amarelo px-5 py-2.5 text-[15px] font-bold text-marinho shadow-sm hover:brightness-95 sm:mt-6 sm:px-8 sm:py-3 sm:text-[18px]"
         >
           Pedir Serviço Agora →
         </Link>
