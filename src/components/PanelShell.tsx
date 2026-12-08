@@ -114,6 +114,15 @@ export default function PanelShell({
             {titulo}
           </h1>
           <div className="relative flex items-center gap-3 text-marinho">
+            {tema === "admin" && avatar && (
+              <div className="mr-1 hidden items-center gap-2 sm:flex">
+                <Image src={avatar} alt="Foto da administração" width={38} height={38} className="h-[38px] w-[38px] rounded-full border-2 border-white object-cover shadow-sm" />
+                <span className="hidden leading-tight md:block">
+                  <span className="block text-[13px] font-bold">{sessao?.nome ?? "Admin"}</span>
+                  <span className="block text-[10px] text-[#5b6b7d]">Administração</span>
+                </span>
+              </div>
+            )}
             <button
               type="button"
               aria-label="Notificações"
