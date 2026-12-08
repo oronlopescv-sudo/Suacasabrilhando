@@ -1,4 +1,4 @@
-export const dynamic = "force-dynamic";
+import { connection } from 'next/server';
 import { NextResponse } from "next/server";
 import { lerSessao } from "@/lib/sessao";
 import { servicos, promos, comissao, reservasDoCliente, reservasTodas, reservasDeProfissional,
@@ -9,6 +9,7 @@ function erro(m: string, estado = 503) { return NextResponse.json({ erro: m }, {
 // Sincronização: devolve só o que cada papel pode ver. Sem base, devolve
 // estruturas vazias + marcador (os ecrãs ficam honestamente vazios).
 export async function GET() {
+  await connection();
   const sess = await lerSessao();
   if (!db()) {
     return NextResponse.json({
