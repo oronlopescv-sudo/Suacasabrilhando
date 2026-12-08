@@ -49,7 +49,7 @@ export default function HeroCarousel() {
       <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/10 to-transparent" />
 
       <div className="relative z-10 w-full max-w-[58%] py-10 pl-6 pr-5 sm:py-12 sm:pl-14 sm:pr-6">
-        <h1 className="text-[30px] font-extrabold leading-[1.12] text-marinho sm:text-[52px] sm:leading-[1.08]">
+        <h1 className="text-[30px] font-extrabold leading-[1.12] text-marinho sm:text-[46px] sm:leading-[1.08]">
           {slide.titulo}
           <span className="block text-azul">{slide.destaque}</span>
         </h1>

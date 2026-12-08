@@ -11,9 +11,13 @@ const caminhos: Record<string, ReactNode> = {
   ),
   vassoura: (
     <>
-      <path d="M20 3l-7.5 7.5" />
-      <path d="M11.5 9.5L5 16l-1.5 4.5L8 19l6.5-6.5" />
-      <path d="M8 13l3 3" />
+      {/* cabo + cerdas (vassoura do mockup, não um lápis) */}
+      <path d="M18 2.5L11 9.5" />
+      <path d="M12.5 8L16 11.5" strokeLinecap="round" />
+      <path d="M15 10.5L21.5 17C21.8 17.3 21.8 17.8 21.4 18.1L18.1 21.4C17.8 21.7 17.3 21.7 17 21.4L10.5 15L15 10.5Z" />
+      <path d="M10 14.5l6 6" strokeLinecap="round" />
+      <path d="M12.5 12l6 6" strokeLinecap="round" />
+      <path d="M15 9.5l6 6" strokeLinecap="round" />
     </>
   ),
   cama: (

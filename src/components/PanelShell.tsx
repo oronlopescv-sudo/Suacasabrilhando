@@ -28,7 +28,7 @@ const temas: Record<Tema, { side: string; ativo: string; inativo: string; main: 
     inativo: "text-white/95 hover:bg-white/10",
     main: "bg-[#f4f5fc]",
     papel: "profissional",
-    nomePapel: "a profissional",
+    nomePapel: "Empregada",
     voltar: "/profissional",
   },
   admin: {
@@ -37,7 +37,7 @@ const temas: Record<Tema, { side: string; ativo: string; inativo: string; main: 
     inativo: "text-[#dce8f5] hover:bg-white/10",
     main: "bg-[#f2f8ff]",
     papel: "admin",
-    nomePapel: "a administração",
+    nomePapel: "Administração",
     voltar: "/admin",
   },
 };
@@ -79,11 +79,11 @@ export default function PanelShell({
           <Logotipo vertical ligacao={false} className="mb-3 scale-[0.85]" />
           {papelCorreto && (
             <>
-              {avatar && (
+              {avatar && tema !== "admin" && (
                 <Image src={avatar} alt={`Foto de ${sessao?.nome}`} width={76} height={76} className="mb-2 h-[76px] w-[76px] rounded-full border-[3px] border-white object-cover" />
               )}
               <p className="text-base font-bold">{sessao?.nome}</p>
-              <p className="text-sm opacity-90">{t.nomePapel}</p>
+              {tema !== "admin" && <p className="text-sm opacity-90">{t.nomePapel}</p>}
               {linhaExtra}
             </>
           )}

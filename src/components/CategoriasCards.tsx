@@ -5,7 +5,7 @@ import Icone, { type IconeNome } from "@/components/Icones";
 // Cartões sobrepostos ao fundo do hero, como no mockup.
 export default function CategoriasCards() {
   return (
-    <div className="relative z-20 mt-2 grid grid-cols-2 gap-3.5 px-6 pb-8 lg:grid-cols-4">
+    <div className="relative z-20 -mt-4 grid grid-cols-2 gap-3.5 px-6 pb-8 lg:grid-cols-4">
       {categorias.map((c) => (
         <Link
           key={c.slug}

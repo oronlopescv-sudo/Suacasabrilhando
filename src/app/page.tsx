@@ -10,7 +10,7 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-1">
         <HeroCarousel />
-        <div className="bg-white pb-6">
+        <div className="bg-white pb-2">
           <CategoriasCards />
         </div>
         <ComoFunciona />

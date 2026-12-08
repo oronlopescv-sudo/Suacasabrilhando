@@ -1,7 +1,7 @@
 {
  "projeto": "SUA CASA BRILHANDO (suacasabrilhando) — marketplace de limpezas, Mindelo/São Vicente",
  "repo": "oronlopescv-sudo/Suacasabrilhando (público, main)",
- "atualizado": "2026-12-08 (painéis alinhados ao mockup: admin = KPIs brancos c/ Clientes, lado a lado, atalhos sólidos; páginas Clientes com lista real)",
+ "atualizado": "2026-12-08 (auditoria c/ 3 agentes aplicada: painéis + site público alinhados ao mockup; backlog do arquitectura auditor em falta)",
  "stack": {
   "next": "16.5.1",
   "react": "19.3.1",
@@ -35,11 +35,12 @@
   "Dashboards conformes ao mockup: KPIs ao bote com ícones nos 3 painéis, gráfico «Evolução dos pedidos» (dados reais, honesto quando vazio), atalhos coloridos; menús unificados (Moradas e Mensagens visíveis em todo o painel do cliente)"
  ],
  "falta": [
-  "Dono: STRIPE sk_test_… (e webhook com segredo) para pagamentos online",
-  "Dono: contactos reais — AGORA editáveis em /admin/conteudo no painel (email, telefone, morada)",
-  "Fase 2 em seguida: uploads de documentos das profissionais (balde privado), recuperação de palavra-passe (precisa Resend)",
-  "Módulos do PDF ainda sem página: Reclamações, Utilizadores/permissões por função, audit_logs",
-  "Fase 3+: webhooks Stripe idempotentes, relatórios com filtros por data + export CSV, domínio próprio + SSL (dono decide o nome)"
+  "Recuperação de palavra-passe (/recuperar-palavra-passe + Resend) — maior falta de todas",
+  "/servicos/[slug] (detalhe do serviço), regras de cancelamento + Definições completas (prazo/reembolso, moeda), reagendar em /admin/reservas",
+  "Reclamações (em_disparta: abrir/acompanhar/fechar em /admin/reclamacoes + alertas no dashboard), audit_logs, Utilizadores/permissões por função",
+  "Profissional: disponibilidade semanal, upload privado de documentos, foto de perfil + experiência na candidatura",
+  "Páginas próprias /faq, /como-funciona, /contactos (agora são secções da home); filtros/paginação nos relatórios; RGPD no perfil; webhook Stripe idempotente + payouts; emails transacionais",
+  "Dono: STRIPE sk_test_… + webhook; contactos reais no /admin/conteudo; domínio próprio"
  ],
  "fichas": {
   "app": "op-suacasabrilhando (OrsonPainel neste VM)",
@@ -80,6 +81,11 @@
    "390px sem derrame em /, /galeria, /conta/moradas, /conta/mensagens, /conta/novo-pedido, /admin/mensagens",
    "corrigido em código: pode() importado do cliente pelo servidor (500 em /api/reservas/acao) e mensagens em bruto no /api/sync (chat não mostrava nada)",
    "30 passos (com /admin a 390px e o gráfico a render)"
+  ],
+  "auditores": [
+   "3 auditores em paralelo (público+cliente, empregada+admin, arquitectura vs PDFs)",
+   "aplicado: cabeçalho numa fila, título 2 linhas, cartões encostados, link morto #testemunhos removido, badge ● Online, KPI calendário, miniaturas nas linhas (cliente e empregada), KPIs em círculo claro, rótulos Cliente/Empregada, barra lateral admin limpa, avatar só no cabeçalho, banner sala = foto do mockup",
+   "manter SEM: percentagens falsas e testemunhos fictícios (NADA DEMO)"
   ]
  }
 }

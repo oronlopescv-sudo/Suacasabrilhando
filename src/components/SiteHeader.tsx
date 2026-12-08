@@ -8,16 +8,15 @@ const menu = [
   { href: "#como-funciona", label: "Como Funciona" },
   { href: "/precos", label: "Preços" },
   { href: "/galeria", label: "Galeria" },
-  { href: "#testemunhos", label: "Testemunhos" },
   { href: "#contactos", label: "Contactos" },
 ];
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 bg-white px-3.5 py-3 shadow-[0_2px_12px_rgba(18,59,103,0.07)] sm:px-5 lg:px-8">
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-x-2 gap-y-2 bg-white px-3.5 py-3 shadow-[0_2px_12px_rgba(18,59,103,0.07)] sm:px-5 lg:px-6">
       <Logotipo />
 
-      <nav className="hidden items-center gap-6 text-[14px] text-marinho xl:flex" aria-label="Principal">
+      <nav className="hidden items-center gap-5 text-[14px] text-marinho xl:flex" aria-label="Principal">
         {menu.map((item) => (
           <Link
             key={item.label}
@@ -31,14 +30,14 @@ export default function SiteHeader() {
         ))}
       </nav>
 
-      <div className="flex items-center gap-2.5">
-        <Link href="/entrar" className="rounded-lg bg-azul px-3 py-2 text-xs font-bold text-white hover:bg-[#127bc4] sm:px-5 sm:text-sm">
+      <div className="flex items-center gap-2">
+        <Link href="/entrar" className="rounded-lg bg-azul px-3 py-2 text-xs font-bold text-white hover:bg-[#127bc4] sm:px-4 sm:text-sm">
           Entrar
         </Link>
-        <Link href="/registar" className="rounded-lg bg-amarelo px-3 py-2 text-xs font-bold text-marinho hover:brightness-95 sm:px-5 sm:text-sm">
+        <Link href="/registar" className="rounded-lg bg-amarelo px-3 py-2 text-xs font-bold text-marinho hover:brightness-95 sm:px-4 sm:text-sm">
           Registar
         </Link>
-        <Link href="/tornar-se-profissional" className="hidden rounded-lg border border-[#d6e4f2] px-3 py-2 text-xs font-bold text-marinho hover:bg-fundo sm:inline-block sm:text-sm">
+        <Link href="/tornar-se-profissional" className="hidden rounded-lg border border-[#d6e4f2] px-3 py-2 text-xs font-bold text-marinho hover:bg-fundo 2xl:inline-block 2xl:text-sm">
           Ser profissional
         </Link>
         <details className="relative xl:hidden">

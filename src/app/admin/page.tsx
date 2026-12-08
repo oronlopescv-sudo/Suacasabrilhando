@@ -24,7 +24,7 @@ export default function AdminDashboard() {
   const nomeCliente = (email: string) => estado.utilizadores.find((u) => u.email === email)?.nome ?? email;
 
   return (
-    <PanelShell tema="admin" titulo="Painel de Administração" iconeTitulo="grafico" avatar="/imagens/avatar-admin-mockup.jpg" linhaExtra={<span className="text-xs font-semibold">Administração</span>} menu={menuAdmin.map((m) => ({ ...m, ativo: m.href === "/admin" }))}>
+    <PanelShell tema="admin" titulo="Painel de Administração" iconeTitulo="grafico" avatar="/imagens/avatar-admin-mockup.jpg" linhaExtra={<span className="text-xs font-semibold">Proprietário</span>} menu={menuAdmin.map((m) => ({ ...m, ativo: m.href === "/admin" }))}>
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi cor="bg-azul" icone="utilizadores" titulo="Clientes" valor={String(estado.utilizadores.filter((u) => u.role === "cliente").length)} />
         <Kpi cor="bg-verde" icone="maleta" titulo="Empregadas" valor={String(estado.profissionais.filter((p) => p.estado === "aprovada").length)} />
