@@ -2,17 +2,11 @@
 
 import { useState } from "react";
 import PanelShell, { type MenuItem } from "@/components/PanelShell";
+import { menuCliente } from "@/components/menus";
 import { Aviso, Badge, Btn, Cartao, ExigeSessao, inputClasse, Tabela, Td, Vazio, useQuery } from "@/components/ui";
 import { ESTADO_LABEL, formatarData, formatarEuros, pode, useStore, type Estado } from "@/lib/store";
 
-const menu: MenuItem[] = [
-  { href: "/conta", label: "Painel Principal", icone: "casa" },
-  { href: "/conta/pedidos", label: "Meus Pedidos", icone: "lista", ativo: true },
-  { href: "/conta/favoritos", label: "Favoritos", icone: "coracao" },
-  { href: "/conta/pagamentos", label: "Pagamentos", icone: "cartao" },
-  { href: "/conta/avaliacoes", label: "Avaliações", icone: "estrela" },
-  { href: "/conta/perfil", label: "Perfil", icone: "utilizador" },
-];
+const menu: MenuItem[] = menuCliente.map((m) => ({ ...m, ativo: m.href === "/conta/pedidos" }));
 
 export default function Pedidos() {
   const { sessao, estado, cancelarReserva, avaliar } = useStore();

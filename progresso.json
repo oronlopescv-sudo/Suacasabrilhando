@@ -1,7 +1,7 @@
 {
  "projeto": "SUA CASA BRILHANDO (suacasabrilhando) — marketplace de limpezas, Mindelo/São Vicente",
  "repo": "oronlopescv-sudo/Suacasabrilhando (público, main)",
- "atualizado": "2026-12-08 (lote fase 2b: moradas guardadas + notificações no servidor + mensagens nos painéis + fotos do mockup respeitadas)",
+ "atualizado": "2026-12-08 (lote fase 2b: moradas + notificações + mensagens + fotos; painéis unificados e dashboard admin conforme mockup)",
  "stack": {
   "next": "16.5.1",
   "react": "19.3.1",
@@ -31,13 +31,13 @@
   "Moradas guardadas do cliente (/conta/moradas: guardar/remover, 10 máx.) e o wizard de pedido aproveita-as no passo Morada",
   "Notificações no servidor (sino dos 3 painéis): pedido novo, atribuição, início, conclusão, recusa da candidatura, cancelamentos; marcar lidas",
   "Mensagens nos três painéis (/conta/mensagens, /profissional/mensagens, /admin/mensagens) — clientes conversam com a administração, admin responde a clientes ou profissionais",
-  "Fotos do mockup respeitadas: escovas de dentes fora (slide «Limpeza profunda» e galeria), «Alojamento local» com quarto pronto a hóspede, galeria com cozinha/janelas/escritório reais, 0 miniaturas pixeladas"
+  "Fotos do mockup respeitadas: escovas de dentes fora (slide «Limpeza profunda» e galeria), «Alojamento local» com quarto pronto a hóspede, galeria com cozinha/janelas/escritório reais, 0 miniaturas pixeladas",
+  "Dashboards conformes ao mockup: KPIs ao bote com ícones nos 3 painéis, gráfico «Evolução dos pedidos» (dados reais, honesto quando vazio), atalhos coloridos; menús unificados (Moradas e Mensagens visíveis em todo o painel do cliente)"
  ],
  "falta": [
   "Dono: STRIPE sk_test_… (e webhook com segredo) para pagamentos online",
   "Dono: contactos reais — AGORA editáveis em /admin/conteudo no painel (email, telefone, morada)",
   "Fase 2 em seguida: uploads de documentos das profissionais (balde privado), recuperação de palavra-passe (precisa Resend)",
-  "Dashboards dos painéis conformes ao mockup (desenho/estrutura: saudação, cartões coloridos de KPI, lista de reservas recentes, evolução de pedidos no admin)",
   "Módulos do PDF ainda sem página: Reclamações, Utilizadores/permissões por função, audit_logs",
   "Fase 3+: webhooks Stripe idempotentes, relatórios com filtros por data + export CSV, domínio próprio + SSL (dono decide o nome)"
  ],
@@ -78,7 +78,8 @@
    "admin muda estado → cliente fica a saber no sino (via /api/sync)",
    "mensagens cliente → admin e admin → cliente nas páginas de mensagens",
    "390px sem derrame em /, /galeria, /conta/moradas, /conta/mensagens, /conta/novo-pedido, /admin/mensagens",
-   "corrigido em código: pode() importado do cliente pelo servidor (500 em /api/reservas/acao) e mensagens em bruto no /api/sync (chat não mostrava nada)"
+   "corrigido em código: pode() importado do cliente pelo servidor (500 em /api/reservas/acao) e mensagens em bruto no /api/sync (chat não mostrava nada)",
+   "30 passos (com /admin a 390px e o gráfico a render)"
   ]
  }
 }

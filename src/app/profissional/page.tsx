@@ -2,18 +2,12 @@
 
 import Image from "next/image";
 import PanelShell, { type MenuItem } from "@/components/PanelShell";
+import { menuProfissional } from "@/components/menus";
 import { Aviso, Badge, Btn, Cartao, Vazio } from "@/components/ui";
 import Icone, { type IconeNome } from "@/components/Icones";
 import { formatarData, formatarEuros, PROF_ESTADO_LABEL, useStore, type Reserva } from "@/lib/store";
 
-const menu: MenuItem[] = [
-  { href: "/profissional", label: "Painel Principal", icone: "casa", ativo: true },
-  { href: "/profissional/servicos", label: "Meus Serviços", icone: "lista" },
-  { href: "/profissional/perfil", label: "Meu Perfil", icone: "utilizador" },
-  { href: "/profissional/ganhos", label: "Ganhos", icone: "euro" },
-  { href: "/profissional/calendario", label: "Calendário", icone: "calendario" },
-  { href: "/profissional/mensagens", label: "Mensagens", icone: "mensagem" },
-];
+const menu: MenuItem[] = menuProfissional.map((m) => ({ ...m, ativo: m.href === "/profissional" }));
 
 export default function PainelProfissional() {
   const { sessao, estado, pronto } = useStore();

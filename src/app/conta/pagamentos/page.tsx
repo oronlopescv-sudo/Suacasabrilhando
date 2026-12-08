@@ -1,17 +1,11 @@
 "use client";
 
 import PanelShell, { type MenuItem } from "@/components/PanelShell";
+import { menuCliente } from "@/components/menus";
 import { Btn, Cartao, ExigeSessao, Tabela, Td, Vazio } from "@/components/ui";
 import { formatarData, formatarEuros, useStore } from "@/lib/store";
 
-const menu: MenuItem[] = [
-  { href: "/conta", label: "Painel Principal", icone: "casa" },
-  { href: "/conta/pedidos", label: "Meus Pedidos", icone: "lista" },
-  { href: "/conta/favoritos", label: "Favoritos", icone: "coracao" },
-  { href: "/conta/pagamentos", label: "Pagamentos", icone: "cartao", ativo: true },
-  { href: "/conta/avaliacoes", label: "Avaliações", icone: "estrela" },
-  { href: "/conta/perfil", label: "Perfil", icone: "utilizador" },
-];
+const menu: MenuItem[] = menuCliente.map((m) => ({ ...m, ativo: m.href === "/conta/pagamentos" }));
 
 export default function Pagamentos() {
   const { sessao, estado } = useStore();

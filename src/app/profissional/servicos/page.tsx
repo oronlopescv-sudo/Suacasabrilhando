@@ -1,18 +1,12 @@
 "use client";
 
 import PanelShell, { type MenuItem } from "@/components/PanelShell";
+import { menuProfissional } from "@/components/menus";
 import { Aviso, Badge, Btn, Cartao, ExigeSessao, Vazio } from "@/components/ui";
 import { formatarData, formatarEuros, PROF_ESTADO_LABEL, useStore, type Reserva } from "@/lib/store";
 import { useState } from "react";
 
-const menu: MenuItem[] = [
-  { href: "/profissional", label: "Painel Principal", icone: "casa" },
-  { href: "/profissional/servicos", label: "Meus Serviços", icone: "lista", ativo: true },
-  { href: "/profissional/perfil", label: "Meu Perfil", icone: "utilizador" },
-  { href: "/profissional/ganhos", label: "Ganhos", icone: "euro" },
-  { href: "/profissional/calendario", label: "Calendário", icone: "calendario" },
-  { href: "/profissional/mensagens", label: "Mensagens", icone: "mensagem" },
-];
+const menu: MenuItem[] = menuProfissional.map((m) => ({ ...m, ativo: m.href === "/profissional/servicos" }));
 
 export default function Servicos() {
   const { sessao, estado, aceitarReserva, recusarReserva, libertarReserva, mudarEstado } = useStore();

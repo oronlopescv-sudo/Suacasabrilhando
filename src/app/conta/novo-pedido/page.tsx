@@ -2,17 +2,11 @@
 
 import { useEffect, useState } from "react";
 import PanelShell, { type MenuItem } from "@/components/PanelShell";
+import { menuCliente } from "@/components/menus";
 import { Aviso, Btn, Campo, Cartao, ExigeSessao, inputClasse, useQuery } from "@/components/ui";
 import { calcularPreco, formatarEuros, HORAS, horaOcupada, useStore } from "@/lib/store";
 
-const menu: MenuItem[] = [
-  { href: "/conta", label: "Painel Principal", icone: "casa" },
-  { href: "/conta/pedidos", label: "Meus Pedidos", icone: "lista" },
-  { href: "/conta/favoritos", label: "Favoritos", icone: "coracao" },
-  { href: "/conta/pagamentos", label: "Pagamentos", icone: "cartao" },
-  { href: "/conta/avaliacoes", label: "Avaliações", icone: "estrela" },
-  { href: "/conta/perfil", label: "Perfil", icone: "utilizador" },
-];
+const menu: MenuItem[] = menuCliente.map((m) => ({ ...m, ativo: m.href === "/conta/novo-pedido" }));
 
 const TIPOS = ["Apartamento", "Moradia", "Escritório", "Loja", "Outro"];
 const PASSOS = ["Serviço", "Morada", "Data", "Resumo", "Pagamento"];

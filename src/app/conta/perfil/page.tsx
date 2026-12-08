@@ -2,17 +2,11 @@
 
 import { useEffect, useState } from "react";
 import PanelShell, { type MenuItem } from "@/components/PanelShell";
+import { menuCliente } from "@/components/menus";
 import { Aviso, Btn, Campo, Cartao, ExigeSessao, inputClasse } from "@/components/ui";
 import { useStore } from "@/lib/store";
 
-const menu: MenuItem[] = [
-  { href: "/conta", label: "Painel Principal", icone: "casa" },
-  { href: "/conta/pedidos", label: "Meus Pedidos", icone: "lista" },
-  { href: "/conta/favoritos", label: "Favoritos", icone: "coracao" },
-  { href: "/conta/pagamentos", label: "Pagamentos", icone: "cartao" },
-  { href: "/conta/avaliacoes", label: "Avaliações", icone: "estrela" },
-  { href: "/conta/perfil", label: "Perfil", icone: "utilizador", ativo: true },
-];
+const menu: MenuItem[] = menuCliente.map((m) => ({ ...m, ativo: m.href === "/conta/perfil" }));
 
 export default function Perfil() {
   const { sessao, atualizarPerfil } = useStore();

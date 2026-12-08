@@ -161,11 +161,21 @@ export type ReservaLinha = {
   recusadasPor: string[]; criadaEm: string; historico: { de: string | null; para: string; quando: string; quem: string }[];
 };
 
+// data vem da coluna DATE: pode chegar como Date do driver — usar o dia local
+// de sempre (o String(date) dava «Wed Dec 09»).
+function dataIso(d: unknown): string {
+  if (d instanceof Date) {
+    const p = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  return String(d ?? "").slice(0, 10);
+}
+
 function reservaDeRow(row: Record<string, unknown>): ReservaLinha {
   return {
     id: String(row.ref), clienteEmail: String(row.cliente_email), clienteNome: String(row.cliente_nome ?? ''),
     servicoSlug: String(row.servico_slug), servicoNome: String(row.servico_nome ?? ''),
-    data: String(row.data).slice(0, 10), hora: String(row.hora).slice(0, 5), morada: String(row.morada ?? ''),
+    data: dataIso(row.data), hora: String(row.hora).slice(0, 5), morada: String(row.morada ?? ''),
     tipoImovel: String(row.tipo_imovel ?? ''), area: Number(row.area ?? 0), instrucoes: String(row.instrucoes ?? ''),
     opcoes: safe(row.opcoes).map(String), precoCents: Number(row.preco_cents ?? 0), comissaoCents: Number(row.comissao_cents ?? 0),
     profissionalId: row.profissional_id == null ? null : String(row.profissional_id), estado: String(row.estado),
