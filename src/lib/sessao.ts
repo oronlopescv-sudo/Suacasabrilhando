@@ -20,10 +20,12 @@ export async function definirSessao(u: { id: number; nome: string; email: string
   const carga = JSON.stringify({ id: u.id, nome: u.nome, email: u.email, papel: u.papel, exp: Date.now() + 30 * 24 * 3600 * 1000, workerId: u.workerId, telefone: u.telefone });
   const b64 = Buffer.from(carga).toString("base64url");
   const hmac = crypto.createHmac("sha256", s).update(b64).digest("base64url");
+  // Secure só quando o site corre por HTTPS (COOKIE_SECURE=true no ambiente);
+  // em HTTP simples os navegadores descartariam o cookie e a sessão "deslogava".
   (await cookies()).set(NOME, `${b64}.${hmac}`, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.COOKIE_SECURE === "true",
     path: "/",
     maxAge: 30 * 24 * 3600,
   });
