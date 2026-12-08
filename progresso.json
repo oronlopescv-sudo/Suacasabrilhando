@@ -1,7 +1,7 @@
 {
  "projeto": "SUA CASA BRILHANDO (suacasabrilhando) — marketplace de limpezas, Mindelo/São Vicente",
  "repo": "oronlopescv-sudo/Suacasabrilhando (público, main)",
- "atualizado": "2026-12-08 (lote fase 2b: moradas + notificações + mensagens + fotos; painéis unificados e dashboard admin conforme mockup)",
+ "atualizado": "2026-12-08 (painéis alinhados ao mockup: admin = KPIs brancos c/ Clientes, lado a lado, atalhos sólidos; páginas Clientes com lista real)",
  "stack": {
   "next": "16.5.1",
   "react": "19.3.1",

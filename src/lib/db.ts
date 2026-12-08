@@ -29,6 +29,13 @@ export async function criarUtilizador(nome: string, email: string, senhaHash: st
   return r.rows[0]?.id as number | undefined;
 }
 
+export async function listarClientes(): Promise<{ email: string; nome: string; telefone: string }[]> {
+  const p = db();
+  if (!p) return [];
+  const r = await p.query("SELECT email, nome, telefone FROM users WHERE papel = 'cliente' ORDER BY nome");
+  return r.rows.map((x) => ({ email: String(x.email), nome: String(x.nome), telefone: String(x.telefone ?? '') }));
+}
+
 export async function criarFichaProfissional(userId: number, nome: string, telefone: string) {
   const p = db();
   if (!p) return;

@@ -2,7 +2,7 @@ import { connection } from 'next/server';
 import { NextResponse } from "next/server";
 import { lerSessao } from "@/lib/sessao";
 import { servicos, promos, comissao, reservasDoCliente, reservasTodas, reservasDeProfissional,
-  profissionais, pagamentos, favoritosDe, mensagens, galeria, utilizadorPorEmail, db, conteudoDoSite, moradasDe, notificacoesDe } from "@/lib/db";
+  profissionais, pagamentos, favoritosDe, mensagens, galeria, utilizadorPorEmail, db, conteudoDoSite, moradasDe, notificacoesDe, listarClientes } from "@/lib/db";
 
 function erro(m: string, estado = 503) { return NextResponse.json({ erro: m }, { status: estado }); }
 
@@ -39,7 +39,11 @@ export async function GET() {
     return NextResponse.json({ ...base, utilizadores: [], sessaoEmail: null, reservas: [], pagamentos: [], favoritos: [], moradas: [], notificacoes: [], notificacoesNovas: 0 });
   }
   const eu = await utilizadorPorEmail(sess.email);
-  const utilizadores = [{ email: sess.email, password: "", nome: sess.nome, telefone: sess.telefone, role: sess.papel as never, workerId: eu?.worker_id != null ? String(eu.worker_id) : undefined }];
+  const euShape = { email: sess.email, password: "", nome: sess.nome, telefone: sess.telefone, role: sess.papel as never, workerId: eu?.worker_id != null ? String(eu.worker_id) : undefined };
+  const clientes = sess.papel === "admin" ? await listarClientes() : [];
+  const utilizadores = sess.papel === "admin"
+    ? [euShape, ...clientes.map((c) => ({ email: c.email, password: "", nome: c.nome, telefone: c.telefone, role: "cliente" as never }))]
+    : [euShape];
   if (sess.papel === "admin") {
     const r = await reservasTodas();
     const pagos = await pagamentos();

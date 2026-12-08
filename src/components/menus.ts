@@ -11,10 +11,10 @@ export const menuProfissional: MenuItem[] = [
 
 export const menuAdmin: MenuItem[] = [
   { href: "/admin", label: "Dashboard", icone: "grafico" },
-  { href: "/admin/reservas", label: "Reservas", icone: "calendario" },
   { href: "/admin/clientes", label: "Clientes", icone: "utilizadores" },
   { href: "/admin/profissionais", label: "Empregadas", icone: "maleta" },
   { href: "/admin/servicos", label: "Serviços", icone: "lista" },
+  { href: "/admin/reservas", label: "Reservas", icone: "calendario" },
   { href: "/admin/pagamentos", label: "Pagamentos", icone: "cartao" },
   { href: "/admin/promocoes", label: "Promoções", icone: "etiqueta" },
   { href: "/admin/galeria", label: "Galeria", icone: "mensagem" },
